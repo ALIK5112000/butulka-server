@@ -133,11 +133,11 @@
 
 /* ---------- Seçim pəncərəsi ---------- */
 #klipPenceresi, #klipTesdiq {
-  position: fixed; inset: 0; z-index: 70;
+  position: fixed; inset: 0; z-index: 9000;
   display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, .5);
 }
-#klipTesdiq { z-index: 80; }
+#klipTesdiq { z-index: 9001; }
 #klipPenceresi[hidden], #klipTesdiq[hidden], #kpAxtarQutu[hidden], #ktXeber[hidden] { display: none; }
 
 /* Pəncərə: eni ekranın 80%-i, hündürlüyü 80%-i (nümunə şəklindəki kimi) */
