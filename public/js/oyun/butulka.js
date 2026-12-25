@@ -2,11 +2,11 @@ import { rtdb, fsdb } from "../core/firebase.js";
 import { MASA_NOMRESI } from "../core/config.js";
 import { cariOyuncu } from "./yardimci.js";
 import { doc, runTransaction, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { ref, set, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 // ===== Butulka seçimi paneli (aşağıdan açılır) =====
 const QOVLUQ = "images/butulka/";
-const PANEL_TOP_VW = 122;      // panelin başladığı yer. Aşağı-yuxarı etmək üçün dəyiş
+const PANEL_TOP_VW = 112.5;     // panelin başladığı yer. Aşağı-yuxarı etmək üçün dəyiş
 const BUTULKA_OLCU_VW = 34;    // masadakı butulka şəklinin kvadrat ölçüsü (vw)
 
 const BUTULKALAR = [
@@ -28,6 +28,7 @@ const vipMi = (d) => !!d && (d.role === "admin" || (d.vip && (!d.vipUntil || Num
 
   const butulkaRef = ref(rtdb, `masalar/${MASA_NOMRESI}/butulka`);
   let masadakiId = null;   // masada hazırda hansı butulka var
+  let masadakiFayl = "butulka.png";   // çat sətri üçün: dəyişmədən əvvəlki butulka
   let mesgul = false;      // ikiqat toxunuşdan qorunma
   let menVip = false;      // mən VIP-əmmi (panel açılanda yenilənir)
   const vipXanalar = [];   // yalnız VIP üçün olan butulkaların xanaları
@@ -59,7 +60,7 @@ const vipMi = (d) => !!d && (d.role === "admin" || (d.vip && (!d.vipUntil || Num
   const siyahi = document.createElement("div");
   siyahi.style.cssText =
     "flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);" +
-    "align-content:start;row-gap:6vw;padding:2.5vw 1vw 22vw;-webkit-overflow-scrolling:touch;";
+    "align-content:start;row-gap:2.6vw;padding:2.5vw 1vw 22vw;-webkit-overflow-scrolling:touch;";
   panel.appendChild(siyahi);
 
   BUTULKALAR.forEach((b) => {
@@ -126,6 +127,13 @@ const vipMi = (d) => !!d && (d.role === "admin" || (d.vip && (!d.vipUntil || Num
 
   function ac() { panel.style.display = "flex"; siyahi.scrollTop = 0; vipYoxla(); }
   function bagla() { panel.style.display = "none"; }
+  // Panelin üstündə (masada) boş yerə toxunanda panel bağlanır. Düymə və oyunçu şəkilləri əvvəlki kimi işləyir.
+  document.addEventListener("click", (e) => {
+    if (panel.style.display === "none" || panel.contains(e.target)) return;
+    if (e.clientY >= panel.getBoundingClientRect().top) return;
+    if (e.target.closest("button,a,input,[data-uid]") || getComputedStyle(e.target).cursor === "pointer") return;
+    bagla();
+  }, true);
   document.addEventListener("menyu-sec", (e) => { if (e.detail === "butulka") ac(); });
 
   // Ürəyi dəyiş (Firestore tranzaksiyası). delta mənfi = çıx, müsbət = geri qaytar
@@ -150,12 +158,17 @@ const vipMi = (d) => !!d && (d.role === "admin" || (d.vip && (!d.vipUntil || Num
     if (masadakiId === b.id) { bagla(); return; }     // masada artıq bu var: pul tutulmur
 
     mesgul = true;
+    const kohne = masadakiFayl;   // set() çağırılmazdan əvvəl yadda saxlanılır
     const userRef = doc(fsdb, "users", cari.docId);
     try {
       await urekDeyis(userRef, -b.qiymet, true, !!b.vip);       // 1) ürək çıxılır (VIP butulkada VIP olduğu da yoxlanılır)
       try {
         await set(butulkaRef, { id: b.id, fayl: b.fayl, kim: cari.docId, vaxt: Date.now() });   // 2) masaya yazılır
         bagla();
+        // 3) çata bildiriş: [şəkil] köhnə butulka » yeni butulka (alınmasa, alış ləğv olunmur)
+        push(ref(rtdb, `masalar/${MASA_NOMRESI}/chat`), {
+          isButulkaNotice: true, uid: cari.docId, kohne, yeni: b.fayl, vaxt: serverTimestamp(),
+        }).catch((e) => console.error("butulka çat:", e));
       } catch (e) {
         await urekDeyis(userRef, b.qiymet, false, false).catch(() => {});   // masaya yazılmadısa ürək geri qaytarılır
         throw e;
@@ -182,6 +195,7 @@ const vipMi = (d) => !!d && (d.role === "admin" || (d.vip && (!d.vipUntil || Num
     const d = s.val();
     if (!d || !d.id) return;
     masadakiId = d.id;
+    if (d.fayl) masadakiFayl = d.fayl;
     const b = BUTULKALAR.find((z) => z.id === d.id);
     if (b) masadaGoster(b);
     document.dispatchEvent(new CustomEvent("butulka-secildi", { detail: b || d }));
