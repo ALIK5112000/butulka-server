@@ -279,12 +279,17 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
 <script type="module" src="js/oyun/smayl.js?v=2"></script>
 <script type="module" src="js/oyun/klip.js?v=4"></script>
 <script type="module" src="js/oyun/klip-secim.js?v=4"></script>
-<script type="module" src="js/oyun/hediyye/pencere.js?v=10"></script>
+<script type="module" src="js/oyun/hediyye/pencere.js?v=11"></script>
 <!-- CARX_OPTIONS bloku silindi (şans çarxı oyunda yoxdur) -->
 <script type="module" src="js/oyun/heart-shop.js?v=3"></script>
 <script type="module" src="js/oyun/urek-sekil.js?v=2"></script>
 <script type="module" src="js/oyun/vip-sekil.js?v=2"></script>
 <script>
+// Klip pəncərələri body-yə köçürülür: #oyunEkrani içində qalanda masadakı hədiyyələr onların üstündə görünürdü
+["klipPenceresi", "klipTesdiq"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) document.body.appendChild(el);
+});
 document.getElementById("ramkaAc").addEventListener("click", function (e) {
     e.stopPropagation();
     document.dispatchEvent(new CustomEvent("ramka-ac"));
