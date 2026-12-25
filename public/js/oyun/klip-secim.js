@@ -14,25 +14,17 @@ const POPULYAR_SORGULAR = [
 const POPULYAR_KESH_KEY = "butulka_populyar_az_v1";
 const POPULYAR_KESH_MUDDET = 6 * 60 * 60 * 1000; // 6 saat
 
-const PIPED_INSTANCES = [
-  "https://pipedapi.kavin.rocks",
-  "https://pipedapi.adminforge.de",
-  "https://pipedapi.moomoo.me",
-  "https://api.piped.private.coffee"
-];
-
-const INVIDIOUS_INSTANCES = [
-  "https://inv.nadeko.net",
-  "https://yewtu.be",
-  "https://invidious.nerdvpn.de"
-];
+// CORS və 502/410 xətalarını kəsmək üçün açıq Piped/Invidious instansları söndürülüb.
+// Lazım olsa öz serverində /api/yt-search route-u açsan, avtomatik istifadə olunacaq.
+const PIPED_INSTANCES = [];
+const INVIDIOUS_INSTANCES = [];
+const SERVER_SEARCH_ENDPOINT = "/api/yt-search";
 
 const KESH_KEY = "butulka_klip_kesh_v1";
 const KLIP_QIYMETI = 9;
 const KLIP_MAKS_SANIYE = 720;
 
 // ===== Tab ikonları (kod içindədir, ayrıca şəkil faylı lazım deyil) =====
-// Aktiv olmayan tabın ikonu CSS ilə solğun boz görünür.
 const IKONLAR = {
   popular:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kpAlov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ff5722"/></linearGradient></defs><path fill="url(#kpAlov)" d="M13 1.8c.4 3-1.2 4.9-2.9 6.9C8.4 10.7 6.5 12.8 6.5 15.8c0 3.6 2.6 6.2 5.8 6.2s5.7-2.6 5.7-6c0-2.4-1.2-4.5-2.5-6-.2 1.5-.8 2.5-1.8 3.1.5-4-.1-8.6-1.2-11.3z"/><path fill="#ffd54f" d="M12.3 22c-1.9 0-3.2-1.5-3.2-3.4 0-1.6.9-2.6 1.8-3.7.5-.6 1-1.3 1.2-2.2 1.5 1.3 3.4 3.2 3.4 5.7 0 2-1.3 3.6-3.2 3.6z"/></svg>',
@@ -65,12 +57,10 @@ function keshYaz(data) {
 }
 
 // ===== Tarixçənin və sevimlilərin buludda saxlanması =====
-// Dinlədiyin kliplər və ulduzladıqların Firebase-də də saxlanır, ona görə brauzer yaddaşı silinsə,
-// başqa cihazdan / başqa brauzerdən girsən və ya oyuna yenidən daxil olsan belə itmir.
 const TARIX_MAKS = 20;
 const SEVIMLI_MAKS = 200;
-let buludHal = null; // null = hələ hazır deyil
-let favSayac = 0; // ulduz dəyişdikcə artır (sinxron zamanı yarışın qarşısı)
+let buludHal = null;
+let favSayac = 0;
 
 function klipTemiz(k) {
   return {
@@ -81,7 +71,6 @@ function klipTemiz(k) {
   };
 }
 
-// Siyahıları birləşdirir (ilk siyahı öndə), təkrarları atır
 function siyahiBirlesdir(maks, ...siyahilar) {
   const gorulen = new Set();
   const son = [];
@@ -108,7 +97,6 @@ async function buludHazirla() {
       import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
     ]);
     const cari = yard.cariOyuncu();
-    // Oyunçu hələ hazır deyilsə nəticə yadda saxlanmır, növbəti dəfə yenidən yoxlanır
     if (!cari || !cari.docId) return false;
     buludHal = { rtdb: fb.rtdb, db, id: cari.docId };
     return buludHal;
@@ -141,7 +129,6 @@ async function tarixBuludaYaz(list) {
   }
 }
 
-// Lokal və bulud tarixçəni birləşdirir. Lokal siyahı dəyişibsə true, buluda çatmaq olmursa null qaytarır.
 async function tarixiSinxronla() {
   const bulud = await tarixBuluddanOxu();
   if (bulud === null) return null;
@@ -160,7 +147,6 @@ async function tarixiSinxronla() {
   return evvel !== yeniIds;
 }
 
-// ----- Sevimlilər (ulduzlananlar): buludda klipSevimli/<oyunçu id> -----
 async function sevimliBuluddanOxu() {
   const b = await buludHazirla();
   if (!b) return null;
@@ -183,7 +169,6 @@ async function sevimliBuludaYaz(list) {
   const b = await buludHazirla();
   if (!b) return false;
   try {
-    // t sahəsi boş siyahıda da qeydin mövcud olduğunu göstərir
     await b.db.set(b.db.ref(b.rtdb, `klipSevimli/${b.id}`), {
       t: Date.now(),
       list: list.map(klipTemiz)
@@ -195,9 +180,6 @@ async function sevimliBuludaYaz(list) {
   }
 }
 
-// Bu cihazın sevimliləri ilə buluddakıları uyğunlaşdırır.
-// İlk dəfə: ikisi birləşdirilir. Sonra: bulud əsasdır (başqa cihazdakı dəyişiklik gəlir).
-// Dəyişiklik internetsiz qalıbsa (favKirli), lokal siyahı buluda göndərilir.
 async function sevimliSinxronla() {
   const bulud = await sevimliBuluddanOxu();
   if (bulud === null) return null;
@@ -226,7 +208,7 @@ async function sevimliSinxronla() {
     const ok = await sevimliBuludaYaz(netice);
     if (!ok) return null;
   }
-  if (m !== favSayac) return false; // sinxron gedərkən istifadəçi ulduzu dəyişib
+  if (m !== favSayac) return false;
 
   const k2 = keshOxu();
   k2.favorites = netice;
@@ -301,8 +283,6 @@ function profilAdi(o) {
   return ilkMetn(o.ad, o.name, o.username, o.istifadeciAdi, o.nick, o.displayName);
 }
 
-// Klipi qoşan oyunçunun real profil məlumatı: əvvəl oyunun öz oyunçu qeydindən (cariOyuncu),
-// tapılmasa köhnə üsullarla (ekrandakı öz yerindən və s.)
 async function cariQosanProfiliniTap() {
   let ad = "";
   let avatar = "";
@@ -369,7 +349,6 @@ function cariQosanProfiliniTapKohne() {
   };
 }
 
-// Qısa müddətli sorğu. disSignal gəlsə (başqa sorğu artıq qalib gəlibsə) dərhal dayandırılır.
 async function fetchJsonQisa(url, ms = 3500, disSignal = null) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -393,8 +372,6 @@ async function fetchJsonQisa(url, ms = 3500, disSignal = null) {
   }
 }
 
-// İşlərin hamısı eyni anda başlayır, nəticəsi boş olmayan ilk iş qalib gəlir, qalanları dayandırılır.
-// (Əvvəl instance-lar növbə ilə yoxlanırdı və bir neçəsi işləməyəndə 10+ saniyə gözləyirdi.)
 function ilkUgurlu(isler, ustSignal = null) {
   return new Promise((resolve) => {
     const ctrl = new AbortController();
@@ -438,7 +415,6 @@ function ytIdCixar(raw) {
   return m ? m[1] : "";
 }
 
-// YouTube API açarı: əvvəl window-dan, yoxdursa core/config.js-dən oxunur
 let ytAyarKesh = null;
 async function ytAyar() {
   if (ytAyarKesh) return ytAyarKesh;
@@ -453,7 +429,6 @@ async function ytAyar() {
   return ytAyarKesh;
 }
 
-// Xam axtarış (heç bir ehtiyat siyahı qarışdırmır)
 async function youtubeAxtarXam(q, ustSignal = null) {
   const { key, region } = await ytAyar();
 
@@ -479,6 +454,29 @@ async function youtubeAxtarXam(q, ustSignal = null) {
       .filter((x) => x.id);
     if (list.length) return list;
   }
+
+  // Öz server proxy varsa onu yoxla (404/502 olsa səssiz keçir)
+  try {
+    const proxyData = await fetchJsonQisa(
+      `${SERVER_SEARCH_ENDPOINT}?q=${encodeURIComponent(q)}`,
+      3500,
+      ustSignal
+    );
+    const proxyItems = Array.isArray(proxyData?.items)
+      ? proxyData.items
+      : Array.isArray(proxyData)
+      ? proxyData
+      : [];
+    const mapped = proxyItems
+      .map((it) => ({
+        id: ytIdCixar(it?.id || it?.videoId || it?.url || ""),
+        title: String(it?.title || "Musiqi"),
+        channel: String(it?.channel || it?.uploaderName || it?.author || ""),
+        duration: Number(it?.duration || it?.lengthSeconds || 0) || 0
+      }))
+      .filter((x) => x.id && (!x.duration || x.duration <= KLIP_MAKS_SANIYE));
+    if (mapped.length) return mapped;
+  } catch {}
 
   const isler = [];
 
@@ -524,6 +522,7 @@ async function youtubeAxtarXam(q, ustSignal = null) {
     });
   });
 
+  if (!isler.length) return [];
   return ilkUgurlu(isler, ustSignal);
 }
 
@@ -534,7 +533,6 @@ async function youtubeAxtar(sorğu) {
   const tapilan = await youtubeAxtarXam(q);
   if (tapilan.length) return tapilan;
 
-  // Heç nə tapılmadısa: tarixçə və sevimlilər + ehtiyat siyahı içində axtar
   const kesh = keshOxu();
   const yigilmis = [
     ...(Array.isArray(kesh.history) ? kesh.history : []),
@@ -546,9 +544,7 @@ async function youtubeAxtar(sorğu) {
 }
 
 // ===== Populyar bölməsi: Azərbaycan mahnıları =====
-// Siyahı yaddaşda və localStorage-də saxlanır. Pəncərə açılanda hazır siyahı dərhal göstərilir
-// (köhnəlibsə arxa planda yenilənir), oyun açılanda isə siyahı əvvəlcədən yüklənir.
-let populyarYaddas = null; // { list, t }
+let populyarYaddas = null;
 let populyarGelir = null;
 
 function populyarKeshOxu() {
@@ -598,7 +594,6 @@ async function klipSifarisEt(klip) {
   const history = Array.isArray(kesh.history) ? kesh.history : [];
   kesh.history = [klip, ...history.filter((x) => x.id !== klip.id)].slice(0, TARIX_MAKS);
   keshYaz(kesh);
-  // buluddakı tarixçə ilə birləşdirib yazır (heç nə silinmir)
   tarixiSinxronla();
 
   window.dispatchEvent(
@@ -613,7 +608,6 @@ async function klipSifarisEt(klip) {
   );
 }
 
-// Mahnı hədiyyəsi (js/oyun/hediyye/mahni.js) eyni axtarış mühərrikindən istifadə edir
 window.ButulkaYtAxtar = {
   axtar: youtubeAxtar,
   populyarHazir,
@@ -627,8 +621,6 @@ function goster(el, aciq) {
   el.style.display = aciq ? "flex" : "none";
 }
 
-// ===== Önizləmə pleyeri üçün YouTube API =====
-// klip.js ilə eyni skript (id="yt-iframe-api") paylaşılır, ikinci dəfə yüklənmir.
 function ytApiHazir() {
   return new Promise((resolve) => {
     if (window.YT && window.YT.Player) {
@@ -650,7 +642,6 @@ function ytApiHazir() {
   });
 }
 
-// Masadakı klipin səsini kəsir / qaytarır (klip.js bunu təmin edir)
 function masaSesiniSusdur(b) {
   try {
     window.ButulkaKlip?.onizleSusdur?.(!!b);
@@ -687,7 +678,6 @@ function baslatKlipSecim() {
   let onizlePleyer = null;
   let onizleNo = 0;
 
-  // ----- Görünüş: tab ikonları, axtarış xanası, bağlama düyməsi -----
   pencere.querySelectorAll(".kp-tab").forEach((b) => {
     const ik = IKONLAR[b.dataset.tab];
     if (ik) b.innerHTML = ik;
@@ -708,9 +698,6 @@ function baslatKlipSecim() {
     el.classList.toggle("aktiv", sevimliMi(id));
   }
 
-  // ----- Önizləmə: klipi qoşmazdan əvvəl dinləmək -----
-  // Önizləmə oynayanda masadakı klipin səsi kəsilir. Önizləmə dayananda (pauza/bitmə),
-  // bağlananda və ya pəncərə bağlananda masadakı klipin səsi qayıdır.
   function onizleSil() {
     onizleNo++;
     const p = onizlePleyer;
@@ -739,7 +726,6 @@ function baslatKlipSecim() {
     if (!ktOnizle) return;
     const no = onizleNo;
 
-    // Dinləmək istədiyin üçün masadakı klip dərhal səssizləşir
     masaSesiniSusdur(true);
 
     const yer = document.createElement("div");
@@ -794,7 +780,6 @@ function baslatKlipSecim() {
       }
     });
 
-    // Avtomatik başlamasa (brauzer icazə vermirsə), masadakı klipin səsi qaytarılır
     setTimeout(() => {
       if (no !== onizleNo) return;
       try {
@@ -816,7 +801,6 @@ function baslatKlipSecim() {
       ktXeber.hidden = !(kart && !kart.hidden);
     }
     goster(tesdiq, true);
-    // Başqası klip qoşubsa, "İfa etdir" düyməsində 60 saniyəlik geri sayım göstərilir
     try {
       window.ButulkaKlipKilid?.tetbiq(ktIfa);
     } catch {}
@@ -826,11 +810,10 @@ function baslatKlipSecim() {
   function tesdiqBagla() {
     if (!tesdiq) return;
     goster(tesdiq, false);
-    onizleSil(); // səs dərhal kəsilir və masadakı klipin səsi qayıdır
+    onizleSil();
     secilmisKlip = null;
   }
 
-  // Mətn mesajı (yüklənir / tapılmadı / xəta). xeta=true qırmızı, yeniden verilsə "Yenidən cəhd et" düyməsi çıxır.
   function bosGoster(metn, xeta = false, yeniden = null) {
     siyahiEl.innerHTML = "";
     siyahiEl.classList.add("bos");
@@ -923,14 +906,13 @@ function baslatKlipSecim() {
       if (baslikEl) baslikEl.textContent = "Populyar bölməsindən musiqi seç";
       const hazir = populyarHazir();
       if (hazir) {
-        // Hazır siyahı dərhal göstərilir; köhnəlibsə arxa planda yenilənir (növbəti açılışda hazır olur)
         kartlariCek(hazir, "");
         if (populyarKohne()) populyarYenile();
         return;
       }
       bosGoster("Yüklənir...");
       const list = await populyarYenile();
-      if (no !== yukleNo) return; // yüklənərkən başqa tab seçilib
+      if (no !== yukleNo) return;
       if (list.length) kartlariCek(list, "");
       else if (AZ_EHTIYAT_KLIPLER.length) kartlariCek(AZ_EHTIYAT_KLIPLER, "");
       else bosGoster("Populyar klip yüklənmədi. İnternetini yoxla", true, () => tabYukle("popular"));
@@ -953,24 +935,22 @@ function baslatKlipSecim() {
       if (baslikEl) baslikEl.textContent = "Musiqi axtar";
       const q = axtarInput ? axtarInput.value.trim() : "";
       if (!q) {
-        // Boş xanada heç nə göstərilmir (tarixçə yalnız saat tabındadır)
         bosGoster("Hər hansı musiqi tapılmadı");
         return;
       }
       bosGoster("Axtarılır...");
       const tapilan = await youtubeAxtar(q);
-      if (no !== yukleNo) return; // yeni sorğu və ya başqa tab
+      if (no !== yukleNo) return;
       kartlariCek(tapilan, "Hər hansı musiqi tapılmadı");
     }
   }
 
-  // Buludla sinxron: sevimlilər və tarixçə başqa cihazdan/brauzerdən də gəlir
   async function buludYenile(mecbur = false) {
     if (!mecbur && Date.now() - sonSinxron < 45000) return;
     sonSinxron = Date.now();
     const [h, s] = await Promise.all([tarixiSinxronla(), sevimliSinxronla()]);
     if (h === null && s === null) {
-      sonSinxron = 0; // buluda çatmaq olmadı, növbəti açılışda yenidən yoxlanacaq
+      sonSinxron = 0;
       return;
     }
     if (pencere.hidden) return;
@@ -1021,7 +1001,6 @@ function baslatKlipSecim() {
   ktLegv?.addEventListener("click", tesdiqBagla);
   ktIfa?.addEventListener("click", () => {
     if (!secilmisKlip) return;
-    // Başqası klip qoşubsa, 60 saniyə bitənə qədər qoşmaq olmaz (klipi qoşan üçün məhdudiyyət yoxdur)
     try {
       if (window.ButulkaKlipKilid && window.ButulkaKlipKilid.qalan() > 0) return;
     } catch {}
@@ -1031,7 +1010,6 @@ function baslatKlipSecim() {
     klipSifarisEt(gonderilecek);
   });
 
-  // Səhifə gizlənəndə / bağlananda masadakı klipin səsi qalıcı olaraq susmasın
   window.addEventListener("pagehide", () => masaSesiniSusdur(false));
 
   document.addEventListener("click", (e) => {
@@ -1053,23 +1031,16 @@ function baslatKlipSecim() {
     bagla: pencereBagla
   };
 
-  // Oyun açılandan bir az sonra (açılışı ağırlaşdırmasın deyə): populyar siyahı əvvəlcədən yüklənir,
-  // sevimlilər və tarixçə buluddan gətirilir. Beləcə pəncərə açılanda hazır olur.
   setTimeout(() => {
     if (populyarKohne()) populyarYenile();
     buludYenile(true);
   }, 2500);
 }
 
-// ===== Səhifədə mətnin qaralanması, kopyalanması və sürüklənməsinin bloklanması =====
-// Rəqəmlər, hərflər, adlar seçilmir / kopyalanmır; şəkillər sürüklənmir; sağ klik və uzun basma menyusu açılmır.
-// Yazı xanalarında (axtarış və s.) yazmaq və yazını silmək normal işləyir.
-// Qeyd: brauzerin Developer Tools-u ilə mətni götürmək yenə mümkündür, bunu tam bloklamaq olmur.
 (function seciliBloku() {
   if (window.__seciliBlokuHazir) return;
   window.__seciliBlokuHazir = true;
 
-  // 1) CSS: seçilməyə qadağa (yazı xanaları istisna)
   try {
     const st = document.createElement("style");
     st.id = "butulka-secim-bloku";
@@ -1096,7 +1067,6 @@ function baslatKlipSecim() {
     (document.head || document.documentElement).appendChild(st);
   } catch {}
 
-  // 2) JS: CSS-i yan keçən brauzerlər (xüsusən telefonda uzun basma) üçün
   const yazimi = (t) => {
     const el = t && t.nodeType === 1 ? t : t && t.parentElement;
     return !!(el && el.closest && el.closest("input, textarea, [contenteditable='true']"));
