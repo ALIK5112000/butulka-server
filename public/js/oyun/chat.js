@@ -338,7 +338,7 @@ function hediyyeSatiri(m) {
 
   const g = document.createElement("div");
   g.className = "hediyye-sat";
-  g.style.cssText = "display:flex;flex-wrap:nowrap;align-items:center;gap:1.8vw;min-width:0;max-width:80vw;";
+  g.style.cssText = "display:flex;flex-wrap:nowrap;align-items:center;gap:1.5vw;min-width:0;max-width:80vw;";
 
   // Hədiyyənin şəkli (yüklənməsə əvvəl əsas şəklə, o da olmasa emojiyə keçir)
   const ik = document.createElement("div");
@@ -361,7 +361,7 @@ function hediyyeSatiri(m) {
 
   // Say: x5, x3 ... (1-dirsə görünmür). Yaşıl rəngdə.
   const say = document.createElement("span");
-  say.style.cssText = "flex:none;color:#86b96a;font-weight:800;line-height:1;";
+  say.style.cssText = "flex:none;color:#6fb865;font-weight:700;line-height:1;";
 
   const ox = document.createElement("span");
   ox.style.cssText = "flex:none;display:flex;align-items:center;";
@@ -392,8 +392,8 @@ function hediyyeSatiri(m) {
   d._olcu = () => {
     const w = f.offsetWidth || 40;
     const oxs = ox.querySelector("svg");
-    if (oxs) { oxs.style.width = Math.round(w * 0.44) + "px"; oxs.style.height = Math.round(w * 0.44) + "px"; }
-    say.style.fontSize = Math.round(w * 0.52) + "px";
+    if (oxs) { oxs.style.width = Math.round(w * 0.54) + "px"; oxs.style.height = Math.round(w * 0.54) + "px"; }
+    say.style.fontSize = Math.round(w * 0.57) + "px";
   };
   return d;
 }
@@ -487,8 +487,15 @@ onChildAdded(query(ref(rtdb, yol), limitToLast(SON_MESAJ_SAYI)), (s) => {
 
   // Hədiyyə bildirişi (bütün masada görünür): [göndərən] [hədiyyə] xN » [alan]
   if (m.isHediyyeNotice) {
-    const sat = hediyyeSatiri(m);
-    blokGizle(sat, m.uid);
+    // "evez" = bu sətir köhnə sətrin davamıdır: köhnəsi aşağı köçürülür (şəkillər yenidən yüklənmir)
+    let sat = m.evez ? hediyyeSatirlari[m.evez] : null;
+    if (sat) {
+      delete hediyyeSatirlari[m.evez];
+      sat._yenile(m);
+    } else {
+      sat = hediyyeSatiri(m);
+      blokGizle(sat, m.uid);
+    }
     hediyyeSatirlari[s.key] = sat;
     qutu.appendChild(sat);
     sat._olcu();
