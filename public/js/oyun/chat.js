@@ -243,6 +243,37 @@ function musiqiSatiri(m) {
   return d;
 }
 
+// ---- Butulka dəyişmə sətri: [dəyişənin şəkli] [köhnə butulka] » [yeni butulka] ----
+function butulkaSatiri(m) {
+  const d = document.createElement("div");
+  d.className = "mesaj hediyye-mesaj"; // şəklin ölçüsü hədiyyə sətri ilə eynidir (7.8vw)
+  const f = document.createElement("div");
+  f.className = "mfoto";
+  fotoVer(f, m.uid);
+
+  const butulka = (fayl) => {
+    const q = document.createElement("div");
+    q.style.cssText = "flex:none;width:8.6vw;height:8.6vw;display:flex;align-items:center;justify-content:center;";
+    const im = document.createElement("img");
+    im.alt = "";
+    im.src = "images/butulka/" + encodeURIComponent(fayl || "butulka.png");
+    im.style.cssText = "flex:none;width:10.5vw;height:10.5vw;object-fit:contain;transform:rotate(45deg);pointer-events:none;";
+    q.appendChild(im);
+    return q;
+  };
+
+  const ox = document.createElement("span");
+  ox.style.cssText = "flex:none;display:flex;width:3.8vw;height:3.8vw;";
+  ox.innerHTML = OX_SVG;
+
+  const g = document.createElement("div");
+  g.style.cssText = "display:flex;align-items:center;gap:.6vw;";
+  g.append(butulka(m.kohne), ox, butulka(m.yeni));
+  d.append(f, g);
+  d._olcu = () => {};
+  return d;
+}
+
 // ---- Təpik sətirləri (tepik-baglanti.js chat yoluna isTepikNotice kimi yazır) ----
 //  vur : [vuran] təpik » [vurulan] (yaşıl qalxan düyməsi: bonusla qorumaq)
 //  at  : [atan] qapı » [atılan]     (təpiklə masadan çıxarıldı)
@@ -502,6 +533,17 @@ onChildAdded(query(ref(rtdb, yol), limitToLast(SON_MESAJ_SAYI)), (s) => {
     while (qutu.children.length > 60) qutu.removeChild(qutu.firstChild);
     asagidaSaxla();
     requestAnimationFrame(() => { sat._olcu(); asagidaSaxla(); });
+    return;
+  }
+
+  // Butulka dəyişmə bildirişi (bütün masada görünür)
+  if (m.isButulkaNotice) {
+    const sat = butulkaSatiri(m);
+    blokGizle(sat, m.uid);
+    qutu.appendChild(sat);
+    while (qutu.children.length > 60) qutu.removeChild(qutu.firstChild);
+    asagidaSaxla();
+    requestAnimationFrame(asagidaSaxla);
     return;
   }
 
