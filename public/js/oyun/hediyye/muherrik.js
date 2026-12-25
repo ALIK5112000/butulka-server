@@ -69,11 +69,8 @@ let _pcSon = 0;
 let _pcNetice = false;
 
 function herHansiPencereAciqdirmi() {
-  const n = performance.now();
-  if (n - _pcSon < 250) return _pcNetice;
-  _pcSon = n;
-  _pcNetice = _pencereHesabla();
-  return _pcNetice;
+  // Pəncərə açılanda hədiyyələr gizlədilmir: yerində, pəncərənin ALTINDA qalır (pəncərələrin z-index-i daha yüksəkdir)
+  return false;
 }
 
 function _pencereHesabla() {
