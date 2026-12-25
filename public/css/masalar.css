@@ -1,4 +1,4 @@
-#modalYer { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.42); overflow-y: auto; }
+#modalYer { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.42); overflow-y: auto; }
 .gerisay { font-size: 3.8vw; font-weight: 700; color: #fff; }
 
 /* Masanı dəyiş (ölçülər referans videodan götürülüb) */
