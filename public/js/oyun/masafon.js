@@ -95,7 +95,8 @@
       c.dataset.id = b.id;
       var s = src(b);
       c.innerHTML =
-        (b.id === activeId ? '<span class="mf-badge">Hazırkı</span>' : '') +
+        (b.id === activeId ? '<span class="mf-badge">Hazırkı</span>'
+          : b.file ? '<span class="mf-price">' + CFG.price + ' jeton</span>' : '') +
         '<div class="mf-img"' + (s ? ' style="background-image:url(\'' + s + '\')"' : '') + '></div>' +
         '<div class="mf-name">' + b.name + '</div>';
       c.onclick = function () { pick(b.id); };
