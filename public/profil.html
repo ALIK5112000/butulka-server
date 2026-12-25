@@ -780,10 +780,20 @@
         window.changePassword = async function() {
             const oldP = document.getElementById("oldPassInput").value;
             const newP = document.getElementById("newPassInput").value;
-            if (oldP !== myData.password) return alert("Hazırkı şifrə yanlışdır!");
+            if (!myData.authUid && oldP !== myData.password) return alert("Hazırkı şifrə yanlışdır!");
             if (newP.length < 6) return alert("Yeni şifrə ən azı 6 simvol olmalıdır!");
 
-            await updateDoc(doc(db, "users", myDocId), { password: newP });
+            if (myData.authUid) {
+                try {
+                    const { getAuth, signInWithEmailAndPassword, updatePassword } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
+                    const cred = await signInWithEmailAndPassword(getAuth(app), myDocId.toLowerCase() + "@butulka.local", oldP);
+                    await updatePassword(cred.user, newP);
+                } catch (e) {
+                    return alert("Şifrə dəyişmədi. Hazırkı şifrəni yoxlayın.");
+                }
+            } else {
+                await updateDoc(doc(db, "users", myDocId), { password: newP });
+            }
             document.getElementById("oldPassInput").value = "";
             document.getElementById("newPassInput").value = "";
             alert("Şifrə uğurla yeniləndi!");
