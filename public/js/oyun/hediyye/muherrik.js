@@ -9,7 +9,7 @@ import { rtdb, fsdb } from '../../core/firebase.js';
 import { MASA_NOMRESI } from '../../core/config.js';
 import { cariOyuncu, toast } from '../yardimci.js';
 import { HEDIYYE_KATALOQ } from './kataloq.js';
-import { chatHediyyeYaz } from './chat-bildiris.js';
+import { chatHediyyeYaz } from './chat-bildiris.js?v=2';
 import {
   ref, set, remove, onValue, onDisconnect, runTransaction as rtTransaction, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
