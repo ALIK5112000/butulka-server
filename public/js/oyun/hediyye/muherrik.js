@@ -493,20 +493,37 @@ const BasUstu = (() => {
   const imgKesh = {};
   const aktiv = [];
   let canvas = null, ctx = null, dpr = 1, raf = 0, son = 0;
+  // canvas = qonmuş papaqlar, ucCanvas = uçan papaqlar (bütün qonmuş hədiyyələrdən üstdə)
+  let ucCanvas = null, yerCtx = null, ucCtx = null;
 
   function qurCanvas() {
     if (canvas) return;
     canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:78';
     document.body.appendChild(canvas);
-    ctx = canvas.getContext('2d');
+    yerCtx = ctx = canvas.getContext('2d');
+    ucCanvas = document.createElement('canvas');
+    ucCanvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:86';
+    document.body.appendChild(ucCanvas);
+    ucCtx = ucCanvas.getContext('2d');
     const olcu = () => {
       dpr = Math.min(devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, innerWidth * dpr);
       canvas.height = Math.max(1, innerHeight * dpr);
+      ucCanvas.width = canvas.width;
+      ucCanvas.height = canvas.height;
     };
     olcu();
     addEventListener('resize', olcu);
+  }
+
+  // Hər iki papaq kətanını təmizləyir
+  function ketanlariSil() {
+    [yerCtx, ucCtx].forEach((c) => {
+      if (!c) return;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, innerWidth, innerHeight);
+    });
   }
 
   function sekilAl(src) {
@@ -590,6 +607,7 @@ const BasUstu = (() => {
     if (!h.s2 && t >= 5.10) { h.s2 = true; sesCal(h.cfg.sesDus); }
 
     if (herHansiPencereAciqdirmi()) return;
+    ctx = t < UCUS_SN ? ucCtx : yerCtx;
 
     const bitisOlcu = h.cfg.bitisOlcu ?? 0.469;
     const bitisBucaq = h.cfg.bitisBucaq ?? -45;
@@ -655,8 +673,7 @@ const BasUstu = (() => {
     if (!canvas || !ctx) { raf = 0; return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - son) / 1000));
     son = now;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ketanlariSil();
     aktiv.forEach((o) => { o.t += dt; });
 
     // Köhnə tac yalnız yenisi onun üstünə qonanda solmağa başlayır
@@ -674,7 +691,7 @@ const BasUstu = (() => {
       if (aktiv[i].olu) aktiv.splice(i, 1);
     }
     raf = aktiv.length ? requestAnimationFrame(dongu) : 0;
-    if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!raf) ketanlariSil();
   }
 
   function oynat(cfg, kimdenUid, kimeUid, opts = {}) {
@@ -725,10 +742,7 @@ const BasUstu = (() => {
 
   function temizleHamisi() {
     aktiv.length = 0;
-    if (ctx && canvas) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-    }
+    ketanlariSil();
   }
 
   return { oynat, temizleUid, temizleHamisi };
@@ -736,7 +750,8 @@ const BasUstu = (() => {
 
 /* ==================== ZONA 2: ŞƏKİL ÜSTÜ ==================== */
 const SekilUstu = (() => {
-  const SOLMA_GECIKME_MS = 12000;
+  const SOLMA_GECIKME_MS = 13000; // hər hədiyyə qonandan bu qədər sonra solmağa başlayır (videodakı kimi)
+  const SOLMA_SN = 1.2;           // solma müddəti
   const QONMA_CEHD = 20;
   const QONMA_ARALIQ_MS = 250;
 
@@ -748,7 +763,7 @@ const SekilUstu = (() => {
   function qurAlovCanvas() {
     if (alovCanvas) return;
     alovCanvas = document.createElement('canvas');
-    alovCanvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:76';
+    alovCanvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:84';
     document.body.appendChild(alovCanvas);
     alovCtx = alovCanvas.getContext('2d');
     const olcu = () => {
@@ -975,19 +990,27 @@ const SekilUstu = (() => {
   // Hələ təzə olan yığınlar videodakı kimi birlikdə qalır.
   function kohneQaliqlariSoldur(uid, yeniTip) {
     document.querySelectorAll(`[data-yapisan-uid="${uid}"]`).forEach((el) => {
-      const tip = el.dataset.hediyyeId;
-      if (tip === yeniTip || el.__ucur || solmaPlanlari[`${uid}_${tip}`]) return;
+      if (el.dataset.hediyyeId === yeniTip || el.__ucur || !el.__vaxtiBitib) return;
       tekSoldur(el, 3.0);
     });
   }
 
-  function solmaPlanla(uid, tip) {
+  // Hər hədiyyənin öz vaxtı var: yığın atıldığı ardıcıllıqla bir-bir solur.
+  // Ən axırıncı atılan oyunçunun üstündə qalır, yenisi gələndə (vaxtı bitibsə) o da solur.
+  function solmaPlanla(uid, tip, el) {
     const s = String(uid);
-    const key = `${s}_${tip}`;
-    clearTimeout(solmaPlanlari[key]);
+    const eyniler = () => [...document.querySelectorAll(`[data-yapisan-uid="${s}"][data-hediyye-id="${tip}"]`)];
+
+    eyniler().forEach((k) => {
+      if (k !== el && k.__vaxtiBitib && (k.__no || 0) < (el.__no || 0)) tekSoldur(k, SOLMA_SN);
+    });
+
+    const key = `${s}_${tip}_${el.__no}`;
     solmaPlanlari[key] = setTimeout(() => {
       delete solmaPlanlari[key];
-      solsun(s, { yalnizTip: tip, saniye: 1.8, sonuSaxla: true });
+      if (!el.isConnected) return;
+      el.__vaxtiBitib = true;
+      if (eyniler().some((k) => !k.__solur && (k.__no || 0) > (el.__no || 0))) tekSoldur(el, SOLMA_SN);
     }, SOLMA_GECIKME_MS);
   }
 
@@ -1120,15 +1143,7 @@ const SekilUstu = (() => {
           if (solurmu) { tekSoldur(yer, 3.0); return; }
 
           kohneQaliqlariSoldur(alanUid, cfg.id);
-          if (tip === 'opus') {
-            solmaPlanla(alanUid, 'opus');
-            const hamisi = [...document.querySelectorAll(`[data-yapisan-uid="${alanUid}"][data-hediyye-id="opus"]`)]
-              .filter((e) => !e.__solur)
-              .sort((a, b) => (a.__no || 0) - (b.__no || 0));
-            while (hamisi.length > 5) tekSoldur(hamisi.shift(), 2.5);
-          } else {
-            solmaPlanla(alanUid, cfg.id);
-          }
+          solmaPlanla(alanUid, cfg.id, yer);
         };
 
         if (opts.oturmus) { qon(false); return; }
@@ -1143,7 +1158,7 @@ const SekilUstu = (() => {
         ucan.dataset.hediyyeId = cfg.id;
         ucan.setAttribute('data-yapisan-uid', alanUid);
         ucan.style.cssText =
-          'position:fixed;left:0;top:0;z-index:75;pointer-events:none;will-change:transform,opacity;' +
+          'position:fixed;left:0;top:0;z-index:85;pointer-events:none;will-change:transform,opacity;' +
           'max-width:none;max-height:none;margin:0;opacity:1;';
         if (alovEffekti) {
           if (!ZEIF_CIHAZ) ucan.style.filter = 'drop-shadow(0 0 8px rgba(255,120,20,0.9))';
@@ -1477,6 +1492,7 @@ const KenarAlt = (() => {
       wrap.style.width = `${w}px`;
       wrap.style.height = `${h}px`;
       wrap.style.opacity = alpha;
+      wrap.style.zIndex = s < 1 ? '85' : '75';
       wrap.style.visibility = 'visible';
       wrap.style.transform = `translate(${cx - w / 2}px,${cy - h / 2}px)`;
 
