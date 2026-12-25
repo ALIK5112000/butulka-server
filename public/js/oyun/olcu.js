@@ -1,5 +1,5 @@
-const ARAN = 0.63;     // masa ekranın neçə hissəsini tutsun. Çat daha böyük olsun istəsən azalt (məs. 0.52)
-const TAXTA_VW = 114;  // masa.css-dəki 114vw ilə eyni olmalıdır
+const ARAN = 0.75;     // masa ekranın neçə hissəsini tutsun. Çat daha böyük olsun istəsən azalt (məs. 0.52)
+const TAXTA_VW = 112.5;  // masa.css-dəki 112.5vw ilə eyni olmalıdır
 
 let sonEn = 0;
 function hesabla() {
