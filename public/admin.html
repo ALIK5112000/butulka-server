@@ -273,6 +273,19 @@
                 </div>
             </div>
 
+            <!-- HƏDİYYƏ QİYMƏTLƏRİ -->
+            <div class="acc-item" data-roles="admin" data-page="qiymet" data-group="İQTİSADİYYAT" data-icon="🏷️" data-title="Hədiyyə qiymətləri">
+                <h2 class="page-head">🏷️ Hədiyyə qiymətləri</h2>
+                <div class="acc-body">
+                    <p class="hint">Qiyməti (ürək) dəyiş və "Yadda saxla" bas. Oyunda dərhal yenilənir.</p>
+                    <div id="qiymetList">Yüklənir...</div>
+                    <div class="g-2">
+                        <button class="btn c-gray" onclick="qiymetSifirla()">↩️ İlkin qiymətlər</button>
+                        <button class="btn c-green" onclick="qiymetSaxla()">💾 Yadda saxla</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- TOPLU BONUS -->
             <div class="acc-item" data-roles="admin" data-page="bulk" data-group="İQTİSADİYYAT" data-icon="🎁" data-title="Toplu bonus">
                 <h2 class="page-head">🎁 Toplu bonus</h2>
@@ -449,6 +462,7 @@
         import { ref, set, push, remove, onValue, get, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
         import { collection, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, query, orderBy, limit, increment, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         import { LENT_STILLER, lentHtml } from "./js/oyun/lent-stiller.js";
+        import { HEDIYYE_KATALOQ } from "./js/oyun/hediyye/kataloq.js";
 
         const MAIN_ADMIN_DOC = "ErC7uig5zDYVzXPQpal2";
         const sessionRaw = localStorage.getItem("currentUser");
@@ -579,6 +593,7 @@
             loadTableSeats();
 
             if (myRole === "admin" || myRole === "adminka") listenAdminMessages();
+            if (myRole === "admin") listenQiymet();
         }
 
         // 10. BAŞ ADMİN PAROLUNU DƏYİŞ (e-poçt ilə)
@@ -754,6 +769,38 @@
             try {
                 await updateDoc(doc(fsdb, "users", uid), { banned: !!u.silinib.evvelkiBan, silinib: null });
             } catch (e) { alert("Xəta: " + e.message); }
+        };
+
+        // HƏDİYYƏ QİYMƏTLƏRİ
+        function listenQiymet() {
+            onValue(ref(rtdb, "sistem/hediyyeQiymet"), (s) => {
+                const q = s.val() || {};
+                document.getElementById("qiymetList").innerHTML = HEDIYYE_KATALOQ.map(h => `
+                    <div class="seat-row">
+                        <span style="display:flex;align-items:center;gap:8px;min-width:0;"><img src="${esc(h.sekil)}" alt="" loading="lazy" style="width:36px;height:36px;object-fit:contain;"><span><b>${esc(h.ad || h.id)}</b><div class="hint" style="margin:0;">İlkin: ${h.qiymet}</div></span></span>
+                        <input type="number" class="inp" min="1" data-hid="${esc(h.id)}" value="${Number(q[h.id]) || h.qiymet}" style="width:84px;flex:none;margin:0;">
+                    </div>`).join("");
+            });
+        }
+        window.qiymetSaxla = async function() {
+            if (myRole !== "admin") return;
+            const inps = [...document.querySelectorAll("#qiymetList input")];
+            if (!inps.length) return;
+            const ferqli = {};
+            for (const i of inps) {
+                const n = Number(i.value);
+                const h = HEDIYYE_KATALOQ.find(x => x.id === i.dataset.hid);
+                if (!Number.isInteger(n) || n < 1) { i.focus(); return alert(`${h.ad || h.id}: qiymət 1 və ya daha böyük tam ədəd olmalıdır.`); }
+                if (n !== h.qiymet) ferqli[h.id] = n;
+            }
+            try {
+                await set(ref(rtdb, "sistem/hediyyeQiymet"), ferqli);
+                alert("✅ Qiymətlər yadda saxlanıldı");
+            } catch (e) { alert("Xəta: " + e.message); }
+        };
+        window.qiymetSifirla = async function() {
+            if (myRole !== "admin" || !confirm("Bütün hədiyyələr ilkin qiymətə qaytarılsın?")) return;
+            try { await remove(ref(rtdb, "sistem/hediyyeQiymet")); } catch (e) { alert("Xəta: " + e.message); }
         };
 
         // 2. REYTİNQLƏR
