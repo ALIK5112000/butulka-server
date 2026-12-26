@@ -1,54 +1,61 @@
 // js/oyun/elan.js
-// Masa elanı: admin paneldən yazılan banner bütün masalarda görünür (istəyə görə geri sayımla).
+// Masa elanı: admin paneldən yazılan elan bütün masaların çatında "Admin:" mesajı kimi görünür.
 import { rtdb } from "../core/firebase.js";
-import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { MASA_NOMRESI } from "../core/config.js";
+import { asagidaSaxla } from "./chat-asagi.js";
+import { ref, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 let elan = null;
-let ferq = 0;      // server saatı ilə telefonun saatı arasındakı fərq
-let taymer = null;
+let ferq = 0;         // server saatı ilə telefonun saatı arasındakı fərq
+let setir = null;     // çatdakı elan sətri
+let gosterilen = "";  // eyni elan çata 2 dəfə düşməsin
+let bitmeTaymeri = null;
 
 function sil() {
-    clearInterval(taymer);
-    taymer = null;
-    const b = document.getElementById("masaElani");
-    if (b) b.remove();
+    if (setir) setir.remove();
+    setir = null;
+    gosterilen = "";
 }
 
-function vaxtYazi(ms) {
-    const s = Math.ceil(ms / 1000);
-    const iki = n => String(n).padStart(2, "0");
-    const saat = Math.floor(s / 3600);
-    return (saat ? saat + ":" : "") + iki(Math.floor(s / 60) % 60) + ":" + iki(s % 60);
+function hisse(tag, sinif, yazi) {
+    const e = document.createElement(tag);
+    e.className = sinif;
+    if (yazi) e.textContent = yazi;
+    return e;
 }
 
 function ciz() {
-    if (!elan || !elan.metn) return sil();
-    const qalan = elan.bitir ? elan.bitir - (Date.now() + ferq) : 0;
-    if (elan.bitir && qalan <= 0) return sil();
+    clearTimeout(bitmeTaymeri);
+    const qutu = document.getElementById("mesajlar");
+    if (!qutu || !elan || !elan.metn) return sil();
 
-    let b = document.getElementById("masaElani");
-    if (!b) {
-        b = document.createElement("div");
-        b.id = "masaElani";
-        // toxunuşa mane olmur; açılan pəncərələr bunun üstündə qalır
-        b.style.cssText =
-            "position:fixed;left:50%;top:15vw;transform:translateX(-50%);z-index:40;pointer-events:none;" +
-            "width:max-content;max-width:92vw;box-sizing:border-box;padding:1.6vw 3.5vw;border-radius:3vw;" +
-            "background:rgba(20,10,45,.88);border:1px solid #f5c542;color:#fff;text-align:center;" +
-            "font:700 3.6vw/1.35 Roboto,system-ui,sans-serif;overflow-wrap:anywhere";
-        b.innerHTML = "<span></span> <span style='color:#f5c542;white-space:nowrap'></span>";
-        const ekran = document.getElementById("oyunEkrani") || document.body;
-        ekran.appendChild(b);
+    if (elan.bitir) {
+        const qalan = elan.bitir - (Date.now() + ferq);
+        if (qalan <= 0) return sil();
+        bitmeTaymeri = setTimeout(ciz, Math.min(qalan, 2000000000));
     }
-    b.children[0].textContent = "📢 " + elan.metn;
-    b.children[1].textContent = elan.bitir ? "⏳ " + vaxtYazi(qalan) : "";
+
+    const acar = elan.vaxt + "|" + elan.metn;
+    if (acar === gosterilen) return;
+    sil();
+    gosterilen = acar;
+
+    setir = hisse("div", "mesaj");
+    const foto = hisse("div", "mfoto");
+    foto.style.backgroundImage = "url('images/avatar/nophoto.svg')";
+    const govde = hisse("div", "mgovde mkart");
+    const ad = hisse("span", "mad", "Admin: ");
+    ad.style.color = "#3f6f9f";
+    const metn = hisse("span", "", "📢 " + elan.metn);
+    govde.append(ad, metn, hisse("span", "mtercume", "Tərcüməni göstər"));
+    setir.append(foto, govde);
+    qutu.appendChild(setir);
+    asagidaSaxla();
 }
 
-onValue(ref(rtdb, ".info/serverTimeOffset"), s => { ferq = s.val() || 0; ciz(); });
+onValue(ref(rtdb, ".info/serverTimeOffset"), s => { ferq = s.val() || 0; });
 
-onValue(ref(rtdb, "sistem/elan"), s => {
-    elan = s.val();
-    clearInterval(taymer);
-    taymer = elan && elan.bitir ? setInterval(ciz, 1000) : null;
-    ciz();
-});
+// Əvvəlcə çatın köhnə mesajları yüklənsin, elan onlardan aşağıda görünsün
+onValue(query(ref(rtdb, `masalar/${MASA_NOMRESI}/chat`), limitToLast(10)), () => {
+    onValue(ref(rtdb, "sistem/elan"), s => { elan = s.val(); ciz(); });
+}, { onlyOnce: true });
