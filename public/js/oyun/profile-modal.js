@@ -546,7 +546,7 @@ async function siraYenile(uid, d, zorla) {
     const kh = rkImza[uid] || (rkImza[uid] = {});
     const sahe = acik && uid === ownerUid ? SIRA_SAHELERI : SIRA_ASAS;
     await Promise.all(sahe.map(async k => {
-      if (aktivDonmaVarmi(d, k)) { rk[k] = 0; siraYaz(uid, k); return; }
+      if (d.reytinqGizli || aktivDonmaVarmi(d, k)) { rk[k] = 0; siraYaz(uid, k); return; }
       const v = k === "meftunQiymet" ? Math.max(1, num(d[k])) : num(d[k]);
       if (v <= 0) { rk[k] = 0; siraYaz(uid, k); return; }
       const im = kh[k];
