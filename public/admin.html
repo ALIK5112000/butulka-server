@@ -409,6 +409,24 @@
                 </div>
             </div>
 
+            <!-- PAROLLU MASALAR (kodu: js/core/admin-masalar.js) -->
+            <div class="acc-item" data-roles="admin" data-page="masalar" data-group="OYUN VƏ MASALAR" data-icon="🔒" data-title="Parollu masalar">
+                <h2 class="page-head">🔒 Parollu masalar</h2>
+                <div class="acc-body">
+                    <p class="hint">Oyunçuya pulsuz masa ver, müddətini uzat, parolunu dəyiş və ya masanı geri al. Parollar gizli saxlanır, köhnə parolu görmək olmur.</p>
+                    <input type="text" id="pmKime" class="inp" placeholder="Oyunçunun ID-si və ya adı...">
+                    <div class="g-2">
+                        <input type="number" id="pmNo" class="inp" min="1" placeholder="Masa №">
+                        <input type="number" id="pmGun" class="inp" min="1" value="30" placeholder="Gün">
+                    </div>
+                    <input type="text" id="pmParol" class="inp" placeholder="Parol (boş = parolsuz)">
+                    <button class="btn c-green w-100" id="pmVer">🎁 Masanı ver</button>
+                    <div id="pmSay" class="found-badge" style="margin-top:12px;">Yüklənir...</div>
+                    <input type="text" id="pmAxtar" class="inp" placeholder="Axtar: masa №, ad və ya ID">
+                    <div id="pmSiyahi"></div>
+                </div>
+            </div>
+
             <!-- 10. BAŞ ADMİN LOGİN VƏ PAROLUNU DƏYİŞ -->
             <div class="acc-item" data-roles="admin" data-page="password" data-group="SİSTEM" data-icon="🔐" data-title="Admin parolu">
                 <h2 class="page-head">🔐 Admin parolu</h2>
@@ -1411,5 +1429,6 @@
     <script type="module" src="js/core/admin-elan.js?v=1"></script>
     <script type="module" src="js/core/admin-moderator.js?v=1"></script>
     <script type="module" src="js/core/admin-rollent.js?v=1"></script>
+    <script type="module" src="js/core/admin-masalar.js?v=1"></script>
 </body>
 </html>
