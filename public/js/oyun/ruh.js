@@ -101,7 +101,7 @@ async function emel(is, saat) {
   const istifadeci = doc(fsdb, "users", uid);
   try {
     if (is === "banac") {
-      await updateDoc(istifadeci, { blockedUntil: 0, banned: false });
+      await updateDoc(istifadeci, { blockedUntil: 0, banned: false, banQeyd: null, silinib: null });
     } else if (is === "xeber") {
       await chata(`⚠️ ${ad}: ${sebeb || "Qaydalara riayət edin!"}`);
     } else if (is === "sus") {
@@ -110,9 +110,12 @@ async function emel(is, saat) {
       await updateDoc(istifadeci, { mutedUntil: 0 });
     } else {
       if (!confirm(`${ad}: ${is === "ban" ? muddet + " ban" : "masadan çıxarılsın"}?`)) return;
-      if (is === "ban") await updateDoc(istifadeci, saat ? { blockedUntil: Date.now() + saat * 3600000 } : { banned: true });
+      if (is === "ban") await updateDoc(istifadeci, { banned: !saat, blockedUntil: saat ? Date.now() + saat * 3600000 : 0, banQeyd: { vaxt: Date.now(), kim: men.username || "", sebeb } });
       const yerler = (await get(ref(rtdb, `masalar/${masa}/oturacaqlar`))).val() || {};
       for (const k in yerler) if (yerler[k] && String(yerler[k].uid) === uid) await remove(ref(rtdb, `masalar/${masa}/oturacaqlar/${k}`));
+      // hədiyyə, öpüş sayğacı və masadakı izlər də silinsin
+      for (const yol of ["opus", "yigim", "hediyyeYapisan", "ayrilma"]) await remove(ref(rtdb, `masalar/${masa}/${yol}/${uid}`)).catch(() => {});
+      await remove(ref(rtdb, `prezans/${uid}`)).catch(() => {});
       if (is === "kick") await set(ref(rtdb, `sistem/kick/${uid}`), Date.now());
     }
     const adlar = { xeber: "Xəbərdarlıq", sus: muddet + " susdurdu", ac: "Səsini açdı", banac: "Banı açdı", ban: muddet + " ban etdi", kick: "Masadan çıxardı" };
@@ -148,11 +151,14 @@ function qur() {
 
 if (user && user.docId) {
   stil();
-  onSnapshot(doc(fsdb, "users", user.docId), (s) => {
+  onSnapshot(doc(fsdb, "users", user.docId), async (s) => {
     men = s.data() || {};
-    if (Number(men.blockedUntil) > Date.now()) {
-      alert("Admin tərəfindən müvəqqəti ban olunmusunuz!");
-      location.replace("profil.html");
+    if (men.banned || Number(men.blockedUntil) > Date.now()) {
+      if (window.__banli) return;
+      window.__banli = true;      // masa.js yenidən oturtmasın
+      window.__masaCixir = true;
+      await Promise.race([window.masadanCix?.(), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+      location.replace("profil.html?ban=1");
       return;
     }
     const icaze = user.docId === MAIN_ADMIN_DOC || men.isAdmin === true || men.role === "admin" || men.ruhIcaze === true;
