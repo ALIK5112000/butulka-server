@@ -145,7 +145,7 @@ function aktivSiyahi() {
   const f = XAL_FIELD[state.tab];
   return listDocs.filter(s => {
     const p = s.data();
-    if (!p) return false;
+    if (!p || p.reytinqGizli) return false;
     if (donmaBitisVaxti(p, f) > 0) {
       if (xalDondurulubMu(p, f)) return false;
       donmaCagir(s.id, p);
@@ -203,8 +203,8 @@ async function cizMe() {
   if (!meData) { box.replaceChildren(); return; }
   const f = XAL_FIELD[state.tab];
 
-  if (xalDondurulubMu(meData, f)) {
-    box.replaceChildren(sira("-", meData, 0, true, meUid));
+  if (meData.reytinqGizli || xalDondurulubMu(meData, f)) {
+    box.replaceChildren(sira("-", meData, gorunenXal(meData, f), true, meUid));
     return;
   }
 
