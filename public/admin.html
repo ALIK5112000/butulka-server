@@ -261,15 +261,15 @@
                     </div>
             </div>
 
-            <!-- ARXİV -->
-            <div class="acc-item" data-roles="admin" data-page="arxiv" data-group="OYUNÇULAR" data-icon="🗄" data-title="Silmə və bərpa">
-                <h2 class="page-head">🗄 Oyunçu silmə və bərpa</h2>
+            <!-- BAN -->
+            <div class="acc-item" data-roles="admin" data-page="ban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban et / aç">
+                <h2 class="page-head">🚫 Ban et / aç</h2>
                 <div class="acc-body">
-                    <p class="hint">Silinən oyunçu arxivə düşür və hesaba girə bilmir. Balansı və məlumatları qalır, istənilən vaxt bərpa edə bilərsən.</p>
-                    <input type="text" id="arxAxtar" class="inp" placeholder="Silmək üçün ad və ya ID yazın" oninput="renderArxiv()">
-                    <div id="arxNetice"></div>
-                    <h3 id="arxSay">Arxiv</h3>
-                    <div id="arxList"></div>
+                    <input type="text" id="banAxtar" class="inp" placeholder="Oyunçunun adını və ya ID-sini yazın" oninput="renderBan()">
+                    <div id="banNetice"></div>
+                    <div id="banKart"></div>
+                    <h3 id="banSay">Ban arxivi</h3>
+                    <div id="banList"></div>
                 </div>
             </div>
 
@@ -525,6 +525,11 @@
             const snap = await getDoc(doc(fsdb, "users", sessionUser.docId));
             if (!snap.exists()) { location.href = "index.html"; return; }
             me = snap.data();
+            // banlı heyət üzvü panelə girə bilməz (sayta giriş artıq açıqdır)
+            if (sessionUser.docId !== MAIN_ADMIN_DOC && (me.banned || Number(me.blockedUntil) > Date.now())) {
+                location.href = "profil.html?ban=1";
+                return;
+            }
 
             if (sessionUser.docId === MAIN_ADMIN_DOC || me.isAdmin === true || me.role === "admin") {
                 myRole = "admin";
@@ -587,7 +592,7 @@
                 s.forEach(d => allUsers.push({ docId: d.id, ...d.data() }));
                 renderPlayers();
                 renderRuhModlar();
-                renderArxiv();
+                renderBan();
             });
 
             loadTableSeats();
@@ -730,44 +735,78 @@
             }
         };
 
-        // SİLMƏ (ARXİV) VƏ BƏRPA
-        const arxSetir = (u, alt, dugme) => `<div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}<div class="hint" style="margin:0;">🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}${alt}</div></span>${dugme}</div>`;
-        const qorunur = (u) => u.docId === MAIN_ADMIN_DOC || u.docId === sessionUser.docId || u.isAdmin === true || !!ROLE_NAMES[u.role];
+        // BAN ET / AÇ (ruh modundakı pəncərə ilə eyni əməllər)
+        let banUid = null;
+        const qorunur = (u) => u.docId === MAIN_ADMIN_DOC || u.docId === sessionUser.docId;
+        const kalan = (t) => {
+            const dq = Math.ceil((Number(t) - Date.now()) / 60000);
+            return [[Math.floor(dq / 1440), "gün"], [Math.floor(dq % 1440 / 60), "saat"], [dq % 60, "dəqiqə"]].filter(([n]) => n > 0).map(([n, ad]) => n + " " + ad).join(" ");
+        };
+        const banHali = (u) => u.banned ? "Daimi ban" : "Ban: " + kalan(u.blockedUntil) + " qalıb";
 
-        window.renderArxiv = function() {
-            const q = document.getElementById("arxAxtar").value.trim().toLowerCase();
-            const tapilan = q ? allUsers.filter(u => !u.silinib && [u.username, u.id, u.customId].some(v => String(v ?? "").toLowerCase().includes(q))).slice(0, 20) : [];
-            document.getElementById("arxNetice").innerHTML = tapilan.map(u => arxSetir(u, "",
-                qorunur(u) ? '<span class="tag">Qorunur</span>' : `<button class="btn c-red" data-uid="${esc(u.docId)}" onclick="oyuncuSil(this.dataset.uid)">Sil</button>`
-            )).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
-            const arxiv = allUsers.filter(u => u.silinib).sort((a, b) => b.silinib.vaxt - a.silinib.vaxt);
-            document.getElementById("arxSay").textContent = `Arxiv (${arxiv.length})`;
-            document.getElementById("arxList").innerHTML = arxiv.map(u => arxSetir(u,
-                `<br>${new Date(u.silinib.vaxt).toLocaleString("az-AZ")} · sildi: ${esc(u.silinib.kim)}`,
-                `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="oyuncuBerpa(this.dataset.uid)">Bərpa et</button>`
-            )).join("") || '<div class="hint">Arxiv boşdur.</div>';
+        function banKartCiz() {
+            const u = allUsers.find(x => x.docId === banUid);
+            const kart = document.getElementById("banKart");
+            if (!u) { kart.innerHTML = ""; return; }
+            const sebeb = document.getElementById("banSebeb")?.value || "";   // siyahı yenilənəndə yazılan itməsin
+            const d = (is, saat, ad, reng = "c-gray") => `<button class="btn ${reng}" style="flex:1;" onclick="banEmel('${is}',${saat})">${ad}</button>`;
+            const sira = (x) => `<div style="display:flex;gap:6px;margin:6px 0;">${x}</div>`;
+            kart.innerHTML = `<div style="background:#f9f7f3;color:#172033;border-radius:16px;padding:16px;margin:10px 0;">
+                <b>👤 ${esc(u.username)} · ID ${shownId(u)}</b>
+                <div style="font-size:13px;margin-top:4px;">${isBanned(u) ? banHali(u) : "Ban yoxdur"}${isMuted(u) ? " · Susdurulub: " + kalan(u.mutedUntil) : ""}</div>
+                <input type="text" id="banSebeb" class="inp" maxlength="100" placeholder="✏️ Səbəb yazın..." style="margin-top:10px;">
+                <b>🔇 Susdur</b>${sira(d("sus", 3, "3 saat") + d("sus", 24, "1 gün") + d("sus", 168, "7 gün") + d("sesac", 0, "🔊 Səsi aç", "c-green"))}
+                <b>🚫 Ban</b>${sira(d("ban", 24, "1 gün") + d("ban", 168, "7 gün") + d("ban", 0, "Daimi", "c-red"))}
+                ${sira(d("banac", 0, "🔓 Banı aç", "c-green"))}
+                ${sira(d("kick", 0, "🚪 Masadan çıxar"))}
+                ${sira(d("bagla", 0, "✕ Bağla"))}
+            </div>`;
+            document.getElementById("banSebeb").value = sebeb;
+        }
+
+        window.renderBan = function() {
+            const q = document.getElementById("banAxtar").value.trim().toLowerCase();
+            const setir = (u, alt, dugme) => `<div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}<div class="hint" style="margin:0;">${alt}</div></span>${dugme}</div>`;
+            const sec = (u) => `<button class="btn c-gray" data-uid="${esc(u.docId)}" onclick="banSec(this.dataset.uid)">Seç</button>`;
+            const tapilan = q ? allUsers.filter(u => [u.username, u.id, u.customId].some(v => String(v ?? "").toLowerCase().includes(q))).slice(0, 20) : [];
+            document.getElementById("banNetice").innerHTML = tapilan.map(u => setir(u, isBanned(u) ? banHali(u) : "", sec(u))).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
+            const banlilar = allUsers.filter(isBanned).sort((x, y) => (y.banQeyd?.vaxt || 0) - (x.banQeyd?.vaxt || 0));
+            document.getElementById("banSay").textContent = `Ban arxivi (${banlilar.length})`;
+            document.getElementById("banList").innerHTML = banlilar.map(u => {
+                const b = u.banQeyd;
+                const alt = banHali(u) + (b ? `<br>${new Date(b.vaxt).toLocaleString("az-AZ")} · ${esc(b.kim)}${b.sebeb ? " · " + esc(b.sebeb) : ""}` : "");
+                return setir(u, alt, `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="banSec(this.dataset.uid);banEmel('banac',0)">Banı aç</button>`);
+            }).join("") || '<div class="hint">Banlı oyunçu yoxdur.</div>';
+            banKartCiz();
         };
 
-        window.oyuncuSil = async function(uid) {
-            const u = allUsers.find(x => x.docId === uid);
-            if (myRole !== "admin" || !u || u.silinib) return;
-            if (qorunur(u)) return alert("Admin və heyət hesabını silmək olmaz.");
-            if (!confirm(`${u.username} (ID ${u.customId || u.id}) silinsin?`)) return;
-            try {
-                await updateDoc(doc(fsdb, "users", uid), {
-                    // banned giriş və oyunu bağlayır; əvvəlki ban vəziyyəti bərpa üçün saxlanır
-                    banned: true,
-                    silinib: { vaxt: Date.now(), kim: me.username || "Admin", evvelkiBan: !!u.banned }
-                });
-            } catch (e) { alert("Xəta: " + e.message); }
+        window.banSec = function(uid) {
+            banUid = uid;
+            const inp = document.getElementById("banSebeb");
+            if (inp) inp.value = "";
+            banKartCiz();
         };
 
-        window.oyuncuBerpa = async function(uid) {
-            const u = allUsers.find(x => x.docId === uid);
-            if (myRole !== "admin" || !u || !u.silinib) return;
-            if (!confirm(`${u.username} bərpa edilsin?`)) return;
+        window.banEmel = async function(is, saat) {
+            if (is === "bagla") { banUid = null; return banKartCiz(); }
+            const u = allUsers.find(x => x.docId === banUid);
+            if (myRole !== "admin" || !u) return;
+            if (qorunur(u)) return alert("Bu hesaba toxunmaq olmaz.");
+            const sebeb = document.getElementById("banSebeb")?.value.trim() || "";
+            const bitir = saat ? Date.now() + saat * 3600000 : 0;
+            const sened = doc(fsdb, "users", u.docId);
             try {
-                await updateDoc(doc(fsdb, "users", uid), { banned: !!u.silinib.evvelkiBan, silinib: null });
+                if (is === "sus") await updateDoc(sened, { mutedUntil: bitir });
+                else if (is === "sesac") await updateDoc(sened, { mutedUntil: 0 });
+                else if (is === "kick") await set(ref(rtdb, `sistem/kick/${u.docId}`), Date.now());
+                else if (is === "banac") {
+                    if (!confirm(`${u.username}: ban açılsın?`)) return;
+                    await updateDoc(sened, { banned: false, blockedUntil: 0, banQeyd: null, silinib: null });
+                } else {
+                    if (!confirm(`${u.username}: ${saat ? saat / 24 + " gün" : "daimi"} ban edilsin?`)) return;
+                    await updateDoc(sened, { banned: !saat, blockedUntil: bitir, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb } });
+                }
+                alert("✅ Hazırdır");
             } catch (e) { alert("Xəta: " + e.message); }
         };
 
@@ -1277,7 +1316,7 @@
         const ROLE_NAMES = { admin: "Admin", adminka: "Adminka", mod: "Moderator", dealer: "Satıcı" };
         const isBanned = (u) => u.banned || Number(u.blockedUntil) > Date.now();
         const isMuted = (u) => Number(u.mutedUntil) > Date.now();
-        const tags = (u) => (u.silinib ? '<span class="tag">🗄 Arxivdə</span>' : "") + (isBanned(u) ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
+        const tags = (u) => (isBanned(u) ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
         const shownId = (u) => esc(u.customId || u.id);
 
         // RUH İCAZƏLƏRİ
