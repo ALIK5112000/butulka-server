@@ -360,6 +360,21 @@
                 </div>
             </div>
 
+            <!-- MASA ELANI (kodu: js/core/admin-elan.js) -->
+            <div class="acc-item" data-roles="admin" data-page="elan" data-group="OYUN VƏ MASALAR" data-icon="📌" data-title="Masa elanı">
+                <h2 class="page-head">📌 Masa elanı</h2>
+                <div class="acc-body">
+                    <p class="hint">Bütün masaların üstündə banner elan göstərir. Dəqiqə yazsan geri sayım olacaq və vaxt bitəndə özü silinəcək.</p>
+                    <div id="elanStatus" class="found-badge">Yüklənir...</div>
+                    <input type="text" id="elanMetn" class="inp" maxlength="120" placeholder="Elan mətni...">
+                    <input type="number" id="elanDeqiqe" class="inp" min="0" placeholder="Neçə dəqiqə qalsın? (boş = silənə qədər)">
+                    <div class="g-2">
+                        <button class="btn c-green" id="elanQoy">📌 Elanı qoy</button>
+                        <button class="btn c-red" id="elanSil">🗑 Elanı sil</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- 10. BAŞ ADMİN LOGİN VƏ PAROLUNU DƏYİŞ -->
             <div class="acc-item" data-roles="admin" data-page="password" data-group="SİSTEM" data-icon="🔐" data-title="Admin parolu">
                 <h2 class="page-head">🔐 Admin parolu</h2>
@@ -1352,5 +1367,6 @@
 
         init();
     </script>
+    <script type="module" src="js/core/admin-elan.js?v=1"></script>
 </body>
 </html>
