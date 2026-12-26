@@ -490,7 +490,14 @@
           appId: "1:52438073026:web:1c4a0a8d1fc1ce5f78455b"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig, "istifadeci");
+        const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
+        onAuthStateChanged(getAuth(app), (u) => {
+          if (!u && localStorage.getItem("currentUser")) {
+            localStorage.removeItem("currentUser");
+            location.replace("index.html");
+          }
+        });
         const db = getFirestore(app);
 
         const sessionRaw = localStorage.getItem("currentUser");
@@ -785,8 +792,8 @@
             if (myData.authUid) {
                 try {
                     const { getAuth, signInWithEmailAndPassword, updatePassword } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
-                    const cred = await signInWithEmailAndPassword(getAuth(app), myDocId.toLowerCase() + "@butulka.local", oldP);
-                    await updatePassword(cred.user, newP);
+                    const cred = await signInWithEmailAndPassword(getAuth(app), myDocId.toLowerCase() + "@butulka.local", oldP.length < 6 ? oldP + "_bb2026" : oldP);
+                    await updatePassword(cred.user, newP.length < 6 ? newP + "_bb2026" : newP);
                 } catch (e) {
                     return alert("Şifrə dəyişmədi. Hazırkı şifrəni yoxlayın.");
                 }
