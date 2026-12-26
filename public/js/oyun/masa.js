@@ -641,7 +641,7 @@ async function dublikatlariSil(uid, saxlaIndeks = null) {
 const ruhModu = () => localStorage.getItem("ruhModu") === "1";
 
 async function saxla(oyuncu, k, movcud) {
-  if (sessiyaBloklanib || ruhModu()) return;
+  if (sessiyaBloklanib || window.__banli || ruhModu()) return;
   const r = ref(rtdb, `${yol}/${k}`);
   oturmusam = true;
   sonYerYaz(k, oyuncu.uid);
@@ -653,7 +653,7 @@ async function saxla(oyuncu, k, movcud) {
 }
 
 async function yerTutIc(oyuncu, istisna) {
-  if (sessiyaBloklanib || ruhModu()) return false;
+  if (sessiyaBloklanib || window.__banli || ruhModu()) return false;
   const hamisi = Object.keys(xamData).length ? xamData : ((await get(ref(rtdb, yol))).val() || {});
 
   if (istisna === null) {
@@ -724,7 +724,7 @@ async function yerTutIc(oyuncu, istisna) {
 const yerTut = (oyuncu) => yerTutIc(oyuncu, null);
 
 async function oturacaqTap(oyuncu) {
-  if (sessiyaBloklanib) return;
+  if (sessiyaBloklanib || window.__banli) return;
   if (ruhModu()) {
     // əvvəldən qalmış yerim varsa silinsin
     const h = (await get(ref(rtdb, yol))).val() || {};
@@ -891,8 +891,24 @@ async function kohneHediyyeleriTemizle(uid) {
   } catch (e) {}
 }
 
+// Masaya təzə girəndə əvvəlki hədiyyələr və öpüş sayğacı silinir (səhifə yeniləməsində qalır)
+async function tezeGirisTemizle(uid) {
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") return;
+  const silmeler = [opusYol, yigimYol, yapisanYol].map((y) => remove(ref(rtdb, `${y}/${uid}`)).catch(() => {}));
+  await Promise.race([Promise.all(silmeler), new Promise((r) => setTimeout(r, 1500))]);
+}
+
 async function katil(cari, profilP) {
   try {
+    // banlı oyunçu masaya oturmur
+    const sened = await profilP?.catch(() => null);
+    const pr = sened?.exists() ? sened.data() : null;
+    if (pr && (pr.banned || Number(pr.blockedUntil) > Date.now())) {
+      window.__banli = true;
+      location.replace("profil.html?ban=1");
+      return;
+    }
+    await tezeGirisTemizle(cari.docId);
     aktivOyuncu = cariProfilObyekti(cari);
 
     const evYer = sonYerOxu(cari.docId);
@@ -907,9 +923,7 @@ async function katil(cari, profilP) {
     if (snap && snap.exists()) {
       const p = snap.data();
       if (p.banned) {
-        alert("Hesabınız bloklanıb");
-        localStorage.removeItem("currentUser");
-        location.href = "index.html";
+        location.replace("profil.html?ban=1");
         return;
       }
       if (!p.gizli) {
