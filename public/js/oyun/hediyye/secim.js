@@ -180,7 +180,14 @@
                 qat.appendChild(ov);
                 overlaylar.set(p.uid, ov);
             }
-            const r = p.hedef.getBoundingClientRect();
+            // butulka bu oyunçunu ortaya aparıbsa, yaşıl örtük ortadakı şəklin üstünə keçir
+            let hedef = p.hedef;
+            if (p.el.classList.contains('gizli')) {
+                const yer = (p.el.className.match(/\byer-(\d+)\b/) || [])[1];
+                const orta = document.querySelector(`#masa .orta.goster[data-yer="${yer}"] .foto`);
+                if (orta) hedef = orta;
+            }
+            const r = hedef.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) {
                 ov.style.display = 'none';
                 return;
@@ -244,7 +251,7 @@
         olculer();
         qatTap();
         yenile();
-        timer = setInterval(yenile, 100);
+        timer = setInterval(yenile, 33); // hərəkət edən şəklin arxasınca gecikmədən getsin
     }
 
     function cix() {
