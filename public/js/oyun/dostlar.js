@@ -16,6 +16,7 @@ let bagli = false;
 let serverOfset = 0;                 // server saatı ilə telefon saatı arasındakı fərq
 const PREZANS_OMRU = 80000;          // 30 san-də bir yenilənir; bundan köhnə yazı "oyunda deyil" sayılır
 async function prezansYaz() {
+  if (localStorage.getItem("ruhModu") === "1") return prezansSil();   // ruh dostlar lentində görünmür
   const r = ref(rtdb, "prezans/" + cari.docId);
   set(r, { masa: MASA_NOMRESI, ad: await adHazir, t: serverTimestamp() });
 }
@@ -37,6 +38,8 @@ if (cari.docId) {
   addEventListener("pageshow", () => { if (bagli) prezansYaz(); });            // geri qayıdanda yenidən yaz
   document.addEventListener("visibilitychange", () => { if (!document.hidden && bagli) prezansYaz(); });
 }
+
+addEventListener("ruhDeyisdi", () => { if (cari.docId && bagli) prezansYaz(); });
 
 // ---------- Tanışlar ----------
 export function tanisElaveEt(a, b) {
