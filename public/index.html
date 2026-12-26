@@ -273,8 +273,7 @@
                     } else {
                         if (String(data.password ?? "") !== passwordInput) continue;
                         // köhnə hesab: ilk girişdə köçürülür. Alınmasa, köhnə qayda ilə daxil olur.
-                        if (!data.banned) {
-                            try {
+                        try {
                                 const cred = await createUserWithEmailAndPassword(auth, authEmail(docId), authPass(passwordInput))
                                     .catch((e) => {
                                         if (e.code !== "auth/email-already-in-use") throw e;
@@ -284,7 +283,6 @@
                             } catch (e) {
                                 throw e; // sessiyasız giriş olmur: xəta istifadəçiyə göstərilir
                             }
-                        }
                     }
                     matchedDoc = { docId, data };
                     break;
@@ -292,11 +290,6 @@
 
                 if (matchedDoc) {
                     const { docId, data } = matchedDoc;
-                    if (data.banned) {
-                        alert("Hesabınız bloklanıb!");
-                        btn.disabled = false;
-                        return;
-                    }
                     localStorage.setItem("currentUser", JSON.stringify({
                         docId, id: data.id, username: data.username,
                         sessionVersion: data.sessionVersion || 1
