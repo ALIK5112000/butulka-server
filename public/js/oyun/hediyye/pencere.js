@@ -154,7 +154,7 @@
     const HEDIYYE_FAYLLARI = [
         "./klip.js",
         "./mahni.js",
-        "./muherrik.js?v=11",
+        "./muherrik.js?v=12",
         "./secim.js"
     ];
     HEDIYYE_FAYLLARI.forEach(fayl => {
