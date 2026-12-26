@@ -1,6 +1,6 @@
 // js/core/firebase.js
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -28,6 +28,15 @@ const userApp = initializeApp(istifadeciConfig, "istifadeci");
 
 export const rtdb = getDatabase(rtApp);
 export const fsdb = getFirestore(userApp);
+
+// Realtime Database üçün anonim giriş: bu fayldan istifadə edən modullar giriş bitəndən sonra işə düşür
+const rtAuth = getAuth(rtApp);
+try {
+  await rtAuth.authStateReady();
+  if (!rtAuth.currentUser) await signInAnonymously(rtAuth);
+} catch (e) {
+  console.error("anonim giriş:", e);
+}
 
 // Firestore sorğuları giriş sessiyasını gözləsin deyə auth burada işə salınır
 const auth = getAuth(userApp);
