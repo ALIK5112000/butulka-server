@@ -261,6 +261,28 @@
                     </div>
             </div>
 
+            <!-- TOPLU BONUS -->
+            <div class="acc-item" data-roles="admin" data-page="bulk" data-group="İQTİSADİYYAT" data-icon="🎁" data-title="Toplu bonus">
+                <h2 class="page-head">🎁 Toplu bonus</h2>
+                <div class="acc-body">
+                    <p class="hint">Seçilən bütün oyunçulara eyni miqdarda jeton və ya ürək göndərir. Ban olunanlar daxil edilmir.</p>
+                    <select id="bulkField" class="inp"><option value="jetons">🪙 Jeton</option><option value="hearts">❤️ Bonus (ürək)</option></select>
+                    <input type="number" id="bulkAmount" class="inp" min="1" placeholder="Hər oyunçuya miqdar">
+                    <select id="bulkWho" class="inp" onchange="bulkPreview()">
+                        <option value="all">Bütün oyunçular</option>
+                        <option value="low">Balansı az olanlar</option>
+                        <option value="ids">Yalnız yazdığım ID-lər</option>
+                    </select>
+                    <input type="number" id="bulkLimit" class="inp" placeholder="Balansı bundan az olanlar (məs. 100)">
+                    <input type="text" id="bulkIds" class="inp" placeholder="ID-lər vergüllə: 511, 512">
+                    <div id="bulkCount" class="found-badge">Oyunçu sayını görmək üçün yoxlayın</div>
+                    <div class="g-2">
+                        <button class="btn c-gray" onclick="bulkPreview()">🔎 Yoxla</button>
+                        <button class="btn c-green" id="bulkSend" onclick="bulkSend()">🎁 Göndər</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- 5. MASADAN ATMA VƏ ÇATI SİLMƏ -->
             <div class="acc-item" data-roles="admin,adminka,mod" data-page="table" data-group="MODERASİYA" data-icon="🪑" data-title="Masadan atma və çat">
                 <h2 class="page-head">🪑 Masadan atma və çat</h2>
@@ -413,7 +435,7 @@
     <script type="module">
         import { rtdb, fsdb } from "./js/core/firebase.js";
         import { ref, set, push, remove, onValue, get, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-        import { collection, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, query, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { collection, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, query, orderBy, limit, increment, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         import { LENT_STILLER, lentHtml } from "./js/oyun/lent-stiller.js";
 
         const MAIN_ADMIN_DOC = "ErC7uig5zDYVzXPQpal2";
@@ -593,7 +615,9 @@
             }
 
             await updateDoc(doc(fsdb, "users", u.docId), {
-                [field]: increment(amount)
+                [field]: increment(amount),
+                // oyunçuya "Admin bonusu" bildirişi yalnız admin göndərəndə çıxır
+                ...(myRole === "admin" ? { [`adminBonus.${field}`]: increment(amount) } : {})
             });
 
             await addDoc(collection(fsdb, "transfer_logs"), {
@@ -624,6 +648,59 @@
                 box.innerHTML = html;
             });
         }
+
+        // TOPLU BONUS
+        function bulkList() {
+            const who = document.getElementById("bulkWho").value;
+            const field = document.getElementById("bulkField").value;
+            const lim = Number(document.getElementById("bulkLimit").value);
+            const ids = document.getElementById("bulkIds").value.split(/[\s,]+/).filter(Boolean).map(x => x.toLowerCase());
+            return allUsers.filter(u => !isBanned(u) && (
+                who === "all" ||
+                (who === "low" && (Number(u[field]) || 0) < lim) ||
+                (who === "ids" && ids.includes(String(u.customId || u.id).toLowerCase()))
+            ));
+        }
+        window.bulkPreview = function() {
+            document.getElementById("bulkCount").textContent = `${bulkList().length} oyunçu seçildi`;
+        };
+        window.bulkSend = async function() {
+            if (myRole !== "admin") return;
+            const field = document.getElementById("bulkField").value;
+            const label = field === "jetons" ? "Jeton" : "Bonus (ürək)";
+            const amount = Number(document.getElementById("bulkAmount").value);
+            if (!Number.isInteger(amount) || amount <= 0) return alert("Düzgün miqdar yazın!");
+            const list = bulkList();
+            if (!list.length) return alert("Uyğun oyunçu tapılmadı!");
+            if (!confirm(`${list.length} oyunçunun hər birinə ${amount} ${label} göndərilsin?\nCəmi: ${list.length * amount}`)) return;
+
+            const btn = document.getElementById("bulkSend");
+            const box = document.getElementById("bulkCount");
+            btn.disabled = true;
+            let done = 0;
+            try {
+                // Firestore bir paketdə ən çox 500 yazı qəbul edir
+                for (let i = 0; i < list.length; i += 400) {
+                    const part = list.slice(i, i + 400);
+                    const batch = writeBatch(fsdb);
+                    part.forEach(u => batch.update(doc(fsdb, "users", u.docId), { [field]: increment(amount), [`adminBonus.${field}`]: increment(amount) }));
+                    await batch.commit();
+                    done += part.length;
+                    box.textContent = `Göndərilir: ${done}/${list.length}`;
+                }
+                box.textContent = `✅ ${done} oyunçuya göndərildi`;
+                document.getElementById("bulkAmount").value = "";
+            } catch (e) {
+                box.textContent = `❌ Xəta: ${done}/${list.length} oyunçuya çatdı. ${e.message}`;
+            } finally {
+                btn.disabled = false;
+                if (done) await addDoc(collection(fsdb, "transfer_logs"), {
+                    fromName: me.username, fromRole: myRole,
+                    toName: `${done} oyunçu`, toId: "toplu",
+                    type: label, amount, createdAt: Date.now()
+                });
+            }
+        };
 
         // 2. REYTİNQLƏR
         window.searchRatingUser = function() {
