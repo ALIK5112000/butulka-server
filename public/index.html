@@ -141,10 +141,11 @@
           appId: "1:52438073026:web:1c4a0a8d1fc1ce5f78455b"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig, "istifadeci"); // oyunla eyni ad: sessiya ortaq olur
         const db = getFirestore(app);
         const auth = getAuth(app);
         const authEmail = (docId) => docId.toLowerCase() + "@butulka.local";
+        const authPass = (p) => p.length < 6 ? p + "_bb2026" : p; // Firebase ən azı 6 simvol tələb edir
 
         if (localStorage.getItem("currentUser")) {
             window.location.href = "profil.html";
@@ -223,7 +224,7 @@
                 };
 
                 const docRef = doc(collection(db, "users"));
-                const cred = await createUserWithEmailAndPassword(auth, authEmail(docRef.id), password);
+                const cred = await createUserWithEmailAndPassword(auth, authEmail(docRef.id), authPass(password));
                 await setDoc(docRef, { ...newUserObj, authUid: cred.user.uid });
                 localStorage.setItem("currentUser", JSON.stringify({
                     docId: docRef.id, id: uniqueId, username,
@@ -264,7 +265,7 @@
                     const docId = docSnap.id;
                     if (data.authUid) {
                         try {
-                            await signInWithEmailAndPassword(auth, authEmail(docId), passwordInput);
+                            await signInWithEmailAndPassword(auth, authEmail(docId), authPass(passwordInput));
                         } catch (e) {
                             if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(e.code)) continue;
                             throw e;
@@ -274,14 +275,14 @@
                         // köhnə hesab: ilk girişdə köçürülür. Alınmasa, köhnə qayda ilə daxil olur.
                         if (!data.banned) {
                             try {
-                                const cred = await createUserWithEmailAndPassword(auth, authEmail(docId), passwordInput)
+                                const cred = await createUserWithEmailAndPassword(auth, authEmail(docId), authPass(passwordInput))
                                     .catch((e) => {
                                         if (e.code !== "auth/email-already-in-use") throw e;
-                                        return signInWithEmailAndPassword(auth, authEmail(docId), passwordInput);
+                                        return signInWithEmailAndPassword(auth, authEmail(docId), authPass(passwordInput));
                                     });
                                 await updateDoc(doc(db, "users", docId), { authUid: cred.user.uid, password: deleteField() });
                             } catch (e) {
-                                console.error("köçürmə:", e);
+                                throw e; // sessiyasız giriş olmur: xəta istifadəçiyə göstərilir
                             }
                         }
                     }
