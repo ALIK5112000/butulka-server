@@ -141,8 +141,8 @@
         <div class="lock-box">
             <div style="font-size:38px; margin-bottom:8px;">🛡️</div>
             <h2 style="font-size:18px; margin-bottom:4px; color:#60a5fa;">Baş Admin Girişi</h2>
-            <p class="hint" style="margin-bottom:16px;">Davam etmək üçün Admin Login və Parolunu daxil edin</p>
-            <input type="text" id="adminLoginInp" class="inp" placeholder="Login">
+            <p class="hint" style="margin-bottom:16px;">Davam etmək üçün admin e-poçtunu və parolunu daxil edin</p>
+            <input type="email" id="adminLoginInp" class="inp" placeholder="E-poçt">
             <input type="password" id="adminPassInp" class="inp" placeholder="Parol" onkeypress="if(event.key==='Enter') verifyAdminLogin()">
             <button class="btn c-blue w-100" onclick="verifyAdminLogin()">🔓 Panelə Daxil Ol</button>
             <button class="btn c-gray w-100" style="margin-top:8px;" onclick="location.href='profil.html'">← Profilə Qayıt</button>
@@ -338,11 +338,8 @@
                     <span class="arrow">▼</span>
                 </button>
                 <div class="acc-body">
-                    <p class="hint">Baş Admin panelinə giriş zamanı istənilən Login və Parolu buradan istədiyin vaxt yeniləyə bilərsən.</p>
-                    <input type="text" id="newAdminLoginInp" class="inp" placeholder="Yeni Admin Login">
-                    <input type="password" id="oldAdminPassInp" class="inp" placeholder="Hazırkı Admin Parolu">
-                    <input type="password" id="newAdminPassInp" class="inp" placeholder="Yeni Admin Parolu">
-                    <button class="btn c-green w-100" onclick="changeAdminCredentials()">💾 Yeni Login və Parolu Yadda Saxla</button>
+                    <p class="hint">Admin parolu Firebase hesabınla idarə olunur. Dəyişmək üçün e-poçtuna link göndərilir.</p>
+                    <button class="btn c-green w-100" onclick="resetAdminPass()">📧 Parolu dəyişmək üçün link göndər</button>
                 </div>
             </div>
 
@@ -448,8 +445,7 @@
         let tableUnsub = null;
         let autoRestoreInFlight = new Set();
 
-        let savedAdminLogin = "Alik511";
-        let savedAdminPass = "ALIYEV511#";
+        const ADMIN_UID = "fpMGhfUsyENS4huCfa1eVyJEy8C3";
 
         const STAT_CONFIGS = [
             { key: "kiss", title: "💋 Öpüş", field: "kisses", inpId: "inp_kiss", freezeField: "freeze_kisses", savedField: "saved_kisses" },
@@ -470,15 +466,9 @@
             if (!wasOpen) item.classList.add("open");
         };
 
-        async function loadSavedAdminCreds() {
-            try {
-                const credSnap = await getDoc(doc(fsdb, "sistem_ayarlar", "admin_giris"));
-                if (credSnap.exists()) {
-                    const d = credSnap.data();
-                    if (d.login) savedAdminLogin = d.login;
-                    if (d.password) savedAdminPass = d.password;
-                }
-            } catch (e) {}
+        async function adminAuth() {
+            const m = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+            return { m, auth: m.getAuth(fsdb.app) };
         }
 
         async function init() {
@@ -488,8 +478,6 @@
 
             if (sessionUser.docId === MAIN_ADMIN_DOC || me.isAdmin === true || me.role === "admin") {
                 myRole = "admin";
-                await loadSavedAdminCreds();
-                document.getElementById("newAdminLoginInp").value = savedAdminLogin;
                 document.getElementById("adminLockScreen").style.display = "flex";
             } else if (me.role === "adminka") {
                 myRole = "adminka";
@@ -506,15 +494,19 @@
             }
         }
 
-        window.verifyAdminLogin = function() {
-            const l = document.getElementById("adminLoginInp").value.trim();
+        window.verifyAdminLogin = async function() {
+            const email = document.getElementById("adminLoginInp").value.trim();
             const p = document.getElementById("adminPassInp").value;
-            if (l === savedAdminLogin && p === savedAdminPass) {
-                document.getElementById("adminLockScreen").style.display = "none";
-                openPanelUI("🔵 Baş Admin Paneli", "#60a5fa");
-            } else {
-                alert("❌ Admin Login və ya Parol yanlışdır!");
+            try {
+                const { m, auth } = await adminAuth();
+                const cred = await m.signInWithEmailAndPassword(auth, email, p);
+                if (cred.user.uid !== ADMIN_UID) throw new Error("admin deyil");
+            } catch (e) {
+                return alert("❌ E-poçt və ya parol yanlışdır!");
             }
+            document.getElementById("adminPassInp").value = "";
+            document.getElementById("adminLockScreen").style.display = "none";
+            openPanelUI("🔵 Baş Admin Paneli", "#60a5fa");
         };
 
         function openPanelUI(title, color) {
@@ -552,27 +544,13 @@
             if (myRole === "admin" || myRole === "adminka") listenAdminMessages();
         }
 
-        // 10. BAŞ ADMİN LOGİN VƏ PAROLUNU DƏYİŞ
-        window.changeAdminCredentials = async function() {
-            const newL = document.getElementById("newAdminLoginInp").value.trim();
-            const oldP = document.getElementById("oldAdminPassInp").value;
-            const newP = document.getElementById("newAdminPassInp").value;
-
-            if (!newL) return alert("Login boş ola bilməz!");
-            if (oldP !== savedAdminPass) return alert("Hazırkı Admin Parolu yanlışdır!");
-            if (newP.length < 4) return alert("Yeni parol ən azı 4 simvol olmalıdır!");
-
-            await setDoc(doc(fsdb, "sistem_ayarlar", "admin_giris"), {
-                login: newL,
-                password: newP,
-                updatedAt: Date.now()
-            });
-
-            savedAdminLogin = newL;
-            savedAdminPass = newP;
-            document.getElementById("oldAdminPassInp").value = "";
-            document.getElementById("newAdminPassInp").value = "";
-            alert(`✅ Baş Admin Login (${newL}) və yeni Parol bazada yadda saxlanıldı!`);
+        // 10. BAŞ ADMİN PAROLUNU DƏYİŞ (e-poçt ilə)
+        window.resetAdminPass = async function() {
+            const { m, auth } = await adminAuth();
+            const email = auth.currentUser && auth.currentUser.email;
+            if (!email) return alert("Əvvəlcə admin kimi daxil olun.");
+            await m.sendPasswordResetEmail(auth, email);
+            alert("Link e-poçtuna göndərildi.");
         };
 
         function findUser(queryStr) {
