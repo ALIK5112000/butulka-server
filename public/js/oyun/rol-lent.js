@@ -15,7 +15,7 @@ let gozleyir = false;
 const st = document.createElement("style");
 st.textContent =
     ":where(.yer .foto){position:relative}" +
-    "#masa .foto>.rol-lent{position:absolute;left:6%;bottom:3%;max-width:94%;overflow:hidden}";
+    "#masa .foto>.rol-lent{position:absolute;left:7%;bottom:6%;max-width:90%;overflow:hidden;font-size:1.55vw;height:1.55em;padding:0 .55em;border-width:.12vw;box-shadow:0 .2vw .4vw rgba(0,0,0,.4)}";
 document.head.appendChild(st);
 
 function uidTap(el) {
