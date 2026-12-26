@@ -1,5 +1,6 @@
 // js/core/firebase.js
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -27,3 +28,15 @@ const userApp = initializeApp(istifadeciConfig, "istifadeci");
 
 export const rtdb = getDatabase(rtApp);
 export const fsdb = getFirestore(userApp);
+
+// Firestore sorğuları giriş sessiyasını gözləsin deyə auth burada işə salınır
+const auth = getAuth(userApp);
+// Oyun səhifəsində sessiyası olmayan (köhnə girişlə qalan) oyunçu yenidən girişə göndərilir
+if (/\/oyun(\.html)?$/.test(location.pathname)) {
+onAuthStateChanged(auth, (u) => {
+  if (!u && localStorage.getItem("currentUser")) {
+    localStorage.removeItem("currentUser");
+    location.replace("index.html");
+  }
+});
+}
