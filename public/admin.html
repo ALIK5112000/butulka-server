@@ -227,8 +227,8 @@
                     </div>
                     <div class="sub-box" data-subroles="admin,adminka,mod">
                         <div class="sub-title">🚫 Moderasiya</div>
-                        <div class="g-2" data-subroles="admin,adminka" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanStatus(true)">Ban et</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
-                        <div class="g-3"><button class="btn c-yellow" onclick="setChatMute(1)">1 gün sustur</button><button class="btn c-red" onclick="setChatMute(30)">1 ay sustur</button><button class="btn c-green" onclick="setChatMute(0)">Səsi aç</button></div>
+                        <div class="g-2" data-subroles="admin,adminka" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanDays(1)">1 gün ban</button><button class="btn c-red" onclick="setBanDays(7)">7 gün ban</button><button class="btn c-red" onclick="setBanStatus(true)">Daimi ban</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
+                        <div class="g-2"><button class="btn c-yellow" onclick="setChatMute(0.125)">3 saat sustur</button><button class="btn c-yellow" onclick="setChatMute(1)">1 gün sustur</button><button class="btn c-yellow" onclick="setChatMute(7)">7 gün sustur</button><button class="btn c-green" onclick="setChatMute(0)">Səsi aç</button></div>
                     </div>
                     <div class="sub-box" data-subroles="admin">
                         <div class="sub-title">🆔 ID / xüsusi ad</div>
@@ -808,8 +808,16 @@
             const u = findUser(document.getElementById("banIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
-            await updateDoc(doc(fsdb, "users", u.docId), { banned: status });
+            await updateDoc(doc(fsdb, "users", u.docId), status ? { banned: true } : { banned: false, blockedUntil: 0 });
             alert(status ? `🚫 ${u.username} ban olundu!` : `✅ ${u.username} banı açıldı!`);
+        };
+
+        window.setBanDays = async function(days) {
+            const u = findUser(document.getElementById("banIdInp").value);
+            if (!u) return alert("Oyunçu tapılmadı!");
+            if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
+            await updateDoc(doc(fsdb, "users", u.docId), { blockedUntil: Date.now() + days * 86400000 });
+            alert(`🚫 ${u.username} ${days} günlük ban olundu!`);
         };
 
         window.setChatMute = async function(days) {
@@ -819,7 +827,7 @@
             await updateDoc(doc(fsdb, "users", u.docId), {
                 mutedUntil: days > 0 ? Date.now() + ms : 0
             });
-            alert(days > 0 ? `🔇 ${u.username} ${days} günlük çatda susduruldu!` : `🔊 ${u.username} çat səsi açıldı!`);
+            alert(days > 0 ? `🔇 ${u.username} ${days < 1 ? days * 24 + " saatlıq" : days + " günlük"} çatda susduruldu!` : `🔊 ${u.username} çat səsi açıldı!`);
         };
 
         // 5. MASADAN ATMA VƏ ÇATI SİLMƏ
@@ -1089,8 +1097,9 @@
         window.plPage = 0;
         let plUid = null;
         const ROLE_NAMES = { admin: "Admin", adminka: "Adminka", mod: "Moderator", dealer: "Satıcı" };
+        const isBanned = (u) => u.banned || Number(u.blockedUntil) > Date.now();
         const isMuted = (u) => Number(u.mutedUntil) > Date.now();
-        const tags = (u) => (u.banned ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
+        const tags = (u) => (isBanned(u) ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
         const shownId = (u) => esc(u.customId || u.id);
 
         // RUH İCAZƏLƏRİ
@@ -1117,7 +1126,7 @@
             const f = document.getElementById("plFilter").value;
             const list = allUsers.filter(u =>
                 (!q || [u.username, u.id, u.customId].some(v => String(v || "").toLowerCase().includes(q))) &&
-                (f === "all" || (f === "ban" && u.banned) || (f === "mute" && isMuted(u)) || (f === "staff" && ROLE_NAMES[u.role]))
+                (f === "all" || (f === "ban" && isBanned(u)) || (f === "mute" && isMuted(u)) || (f === "staff" && ROLE_NAMES[u.role]))
             ).sort((a, b) => String(a.username || "").localeCompare(String(b.username || ""), "az"));
             const pages = Math.max(1, Math.ceil(list.length / PER));
             window.plPage = Math.min(Math.max(0, window.plPage), pages - 1);
