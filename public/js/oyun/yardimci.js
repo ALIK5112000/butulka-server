@@ -28,7 +28,7 @@ export function adRengi(cins, vip) {
 export function toast(m) {
   const d = document.createElement("div");
   d.textContent = m;
-  d.style.cssText = "position:fixed;left:50%;bottom:26vw;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:2.4vw 4vw;border-radius:3vw;font-size:3.6vw;z-index:99";
+  d.style.cssText = "position:fixed;left:50%;bottom:26vw;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:2.4vw 4vw;border-radius:3vw;font-size:3.6vw;z-index:2147483000;white-space:nowrap;pointer-events:none";
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 2200);
 }
