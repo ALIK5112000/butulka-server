@@ -261,6 +261,18 @@
                     </div>
             </div>
 
+            <!-- ARXİV -->
+            <div class="acc-item" data-roles="admin" data-page="arxiv" data-group="OYUNÇULAR" data-icon="🗄" data-title="Silmə və bərpa">
+                <h2 class="page-head">🗄 Oyunçu silmə və bərpa</h2>
+                <div class="acc-body">
+                    <p class="hint">Silinən oyunçu arxivə düşür və hesaba girə bilmir. Balansı və məlumatları qalır, istənilən vaxt bərpa edə bilərsən.</p>
+                    <input type="text" id="arxAxtar" class="inp" placeholder="Silmək üçün ad və ya ID yazın" oninput="renderArxiv()">
+                    <div id="arxNetice"></div>
+                    <h3 id="arxSay">Arxiv</h3>
+                    <div id="arxList"></div>
+                </div>
+            </div>
+
             <!-- TOPLU BONUS -->
             <div class="acc-item" data-roles="admin" data-page="bulk" data-group="İQTİSADİYYAT" data-icon="🎁" data-title="Toplu bonus">
                 <h2 class="page-head">🎁 Toplu bonus</h2>
@@ -561,6 +573,7 @@
                 s.forEach(d => allUsers.push({ docId: d.id, ...d.data() }));
                 renderPlayers();
                 renderRuhModlar();
+                renderArxiv();
             });
 
             loadTableSeats();
@@ -700,6 +713,47 @@
                     type: label, amount, createdAt: Date.now()
                 });
             }
+        };
+
+        // SİLMƏ (ARXİV) VƏ BƏRPA
+        const arxSetir = (u, alt, dugme) => `<div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}<div class="hint" style="margin:0;">🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}${alt}</div></span>${dugme}</div>`;
+        const qorunur = (u) => u.docId === MAIN_ADMIN_DOC || u.docId === sessionUser.docId || u.isAdmin === true || !!ROLE_NAMES[u.role];
+
+        window.renderArxiv = function() {
+            const q = document.getElementById("arxAxtar").value.trim().toLowerCase();
+            const tapilan = q ? allUsers.filter(u => !u.silinib && [u.username, u.id, u.customId].some(v => String(v ?? "").toLowerCase().includes(q))).slice(0, 20) : [];
+            document.getElementById("arxNetice").innerHTML = tapilan.map(u => arxSetir(u, "",
+                qorunur(u) ? '<span class="tag">Qorunur</span>' : `<button class="btn c-red" data-uid="${esc(u.docId)}" onclick="oyuncuSil(this.dataset.uid)">Sil</button>`
+            )).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
+            const arxiv = allUsers.filter(u => u.silinib).sort((a, b) => b.silinib.vaxt - a.silinib.vaxt);
+            document.getElementById("arxSay").textContent = `Arxiv (${arxiv.length})`;
+            document.getElementById("arxList").innerHTML = arxiv.map(u => arxSetir(u,
+                `<br>${new Date(u.silinib.vaxt).toLocaleString("az-AZ")} · sildi: ${esc(u.silinib.kim)}`,
+                `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="oyuncuBerpa(this.dataset.uid)">Bərpa et</button>`
+            )).join("") || '<div class="hint">Arxiv boşdur.</div>';
+        };
+
+        window.oyuncuSil = async function(uid) {
+            const u = allUsers.find(x => x.docId === uid);
+            if (myRole !== "admin" || !u || u.silinib) return;
+            if (qorunur(u)) return alert("Admin və heyət hesabını silmək olmaz.");
+            if (!confirm(`${u.username} (ID ${u.customId || u.id}) silinsin?`)) return;
+            try {
+                await updateDoc(doc(fsdb, "users", uid), {
+                    // banned giriş və oyunu bağlayır; əvvəlki ban vəziyyəti bərpa üçün saxlanır
+                    banned: true,
+                    silinib: { vaxt: Date.now(), kim: me.username || "Admin", evvelkiBan: !!u.banned }
+                });
+            } catch (e) { alert("Xəta: " + e.message); }
+        };
+
+        window.oyuncuBerpa = async function(uid) {
+            const u = allUsers.find(x => x.docId === uid);
+            if (myRole !== "admin" || !u || !u.silinib) return;
+            if (!confirm(`${u.username} bərpa edilsin?`)) return;
+            try {
+                await updateDoc(doc(fsdb, "users", uid), { banned: !!u.silinib.evvelkiBan, silinib: null });
+            } catch (e) { alert("Xəta: " + e.message); }
         };
 
         // 2. REYTİNQLƏR
@@ -1176,7 +1230,7 @@
         const ROLE_NAMES = { admin: "Admin", adminka: "Adminka", mod: "Moderator", dealer: "Satıcı" };
         const isBanned = (u) => u.banned || Number(u.blockedUntil) > Date.now();
         const isMuted = (u) => Number(u.mutedUntil) > Date.now();
-        const tags = (u) => (isBanned(u) ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
+        const tags = (u) => (u.silinib ? '<span class="tag">🗄 Arxivdə</span>' : "") + (isBanned(u) ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
         const shownId = (u) => esc(u.customId || u.id);
 
         // RUH İCAZƏLƏRİ
