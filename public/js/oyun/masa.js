@@ -431,6 +431,19 @@ async function oyuncunuTamSil(uid) {
   ]);
 }
 
+// Ruh modu açılıb-bağlananda: yerindən qalx / yenidən otur (səhifə yenilənmir)
+window.addEventListener("ruhDeyisdi", () => {
+  if (!ruhModu()) return berpa();
+  ardicil(async () => {
+    const uid = menimUid();
+    if (!uid) return;
+    oturmusam = false;
+    const h = (await get(ref(rtdb, yol))).val() || {};
+    for (const k in h) if (h[k] && String(h[k].uid) === String(uid)) await remove(ref(rtdb, `${yol}/${k}`));
+    await remove(ref(rtdb, "prezans/" + uid)).catch(() => {});
+  });
+});
+
 let zencir = Promise.resolve();
 function ardicil(fn) {
   const p = zencir.then(fn);
