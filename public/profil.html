@@ -568,10 +568,24 @@
             countrySelect.appendChild(opt);
         });
 
+        const banliMi = (d) => !!d.banned || Number(d.blockedUntil) > Date.now();
+        function banEkrani(d) {
+            document.getElementById("banOverlay")?.remove();
+            const dq = Math.ceil((Number(d.blockedUntil) - Date.now()) / 60000);
+            const hisse = [[Math.floor(dq / 1440), "gün"], [Math.floor(dq % 1440 / 60), "saat"], [dq % 60, "dəqiqə"]];
+            const vaxt = d.banned ? "Ban daimidir" : "Qalan vaxt: " + hisse.filter(([n]) => n > 0).map(([n, ad]) => n + " " + ad).join(" ");
+            const box = document.createElement("div");
+            box.id = "banOverlay";
+            box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#070811;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 24px/1.3 'Segoe UI',system-ui,sans-serif;text-align:center;padding:20px;gap:12px";
+            box.innerHTML = `<div style="font-size:56px">🚫</div><div>Ban olmusunuz</div>
+                <div style="font-size:14px;font-weight:500;opacity:.7">${vaxt}</div>
+                <button style="margin-top:12px;padding:10px 28px;border:0;border-radius:10px;font:700 15px system-ui;background:#eef0fd;color:#0b0d14">Bağla</button>`;
+            box.querySelector("button").onclick = () => box.remove();
+            document.body.appendChild(box);
+        }
+
         window.enterGamePage = function() {
-            if (myData && (myData.banned || (myData.blockedUntil && Number(myData.blockedUntil) > Date.now()))) {
-                return alert("Admin tərəfindən ban olunmusunuz!");
-            }
+            if (myData && banliMi(myData)) return banEkrani(myData);
             if (myData) {
                 localStorage.setItem("currentUser", JSON.stringify({
                     ...sessionUser,
@@ -611,10 +625,10 @@
                     docId: myDocId
                 }));
 
-                if (myData.banned) {
-                    alert("Admin tərəfindən ban olunmusunuz!");
-                    logoutAccount();
-                    return;
+                // banlı oyunçu saytda qalır; yalnız oyundan yönləndiriləndə pəncərə göstərilir
+                if (new URLSearchParams(location.search).has("ban")) {
+                    history.replaceState(null, "", "profil.html");
+                    if (banliMi(myData)) banEkrani(myData);
                 }
 
                 if ((myDocId === MAIN_ADMIN_DOC || Number(myData.id) === MAIN_ADMIN_ID) && myData.role !== "admin") {
