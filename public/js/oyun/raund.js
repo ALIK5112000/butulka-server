@@ -153,7 +153,7 @@ if (cari && cari.docId) {
     d.querySelector(".ad").textContent = y.ad || "";
     const [x, z] = YER_XY[i];
     d.style.transition = "none"; d.style.left = x + "vw"; d.style.top = z + "vw";
-    d.classList.add("goster"); gizle(i, true); void d.offsetWidth;
+    d.dataset.yer = i; d.classList.add("goster"); gizle(i, true); void d.offsetWidth;
     d.style.transition = `left ${UCUS}ms ${EASE}, top ${UCUS}ms ${EASE}`;
     d.style.left = m[0] + "vw"; d.style.top = m[1] + "vw";
   }
