@@ -114,11 +114,6 @@ if (cari && cari.docId) {
   onSnapshot(doc(fsdb, "users", cari.docId), (s) => {
     men = s.data();
     if (men && men.username) adUid.set(men.username, cari.docId);
-    if (men && men.banned) {
-      alert("Admin tərəfindən ban olunmusunuz!");
-      localStorage.removeItem("currentUser");
-      location.href = "index.html";
-    }
   });
 }
 
@@ -134,10 +129,19 @@ onValue(ref(rtdb, "sistem/yenileme"), (s) => {
   }
 });
 
+// Susdurma mesajı: qalan vaxt gün / saat / dəqiqə ilə
+function susMetni(bitir) {
+  const dq = Math.max(1, Math.ceil((Number(bitir) - Date.now()) / 60000));
+  const hisse = [[Math.floor(dq / 1440), "gün"], [Math.floor(dq % 1440 / 60), "saat"], [dq % 60, "dəqiqə"]];
+  return "Susdurulmusunuz. Qalan vaxt: " + hisse.filter(([n]) => n).map(([n, ad]) => n + " " + ad).join(" ");
+}
+
 // Admin tərəfindən masadan atılma (Kick) dinləyicisi
 if (cari && cari.docId) {
-  onValue(ref(rtdb, `sistem/kick/${cari.docId}`), (s) => {
+  onValue(ref(rtdb, `sistem/kick/${cari.docId}`), async (s) => {
     if (s.exists() && s.val() > Date.now() - 10000) {
+      window.__masaCixir = true;
+      await Promise.race([window.masadanCix?.(), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
       alert("Admin tərəfindən masadan çıxarıldınız!");
       location.href = "profil.html";
     }
@@ -716,7 +720,7 @@ function sesOynadici(m) {
 // Gizli səs mesajı göndərmək (sexsi-mesaj.js-dəki 🎤 düyməsi bunu çağırır)
 window.CatGizliSes = function (o) {
   if (!o || !o.to || !o.data || !men || !cari) return;
-  if (men.mutedUntil && Number(men.mutedUntil) > Date.now()) { toast("Admin tərəfindən chatda susdurulmusunuz"); return; }
+  if (men.mutedUntil && Number(men.mutedUntil) > Date.now()) { toast(susMetni(men.mutedUntil)); return; }
   if (!window.SexsiMesaj || !window.SexsiMesaj.icazeVarmi(o.to)) { toast("Bu oyunçuya gizli yazmaq üçün şəxsi mesajı açmalısan"); return; }
   const mesaj = {
     uid: cari.docId,
@@ -798,7 +802,7 @@ function gonder() {
   if (!metn || !men) return;
 
   if (men.mutedUntil && Number(men.mutedUntil) > Date.now()) {
-    toast("Admin tərəfindən chatda susdurulmusunuz");
+    toast(susMetni(men.mutedUntil));
     return;
   }
 
