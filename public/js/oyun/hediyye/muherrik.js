@@ -1873,6 +1873,25 @@ window.addEventListener('beforeunload', () => {
 
 window.HediyyeMuherrikTemizle = butunHediyyeleriTemizle;
 
+// Admin paneldən təyin olunan qiymətlər (sistem/hediyyeQiymet). Yoxdursa kataloqdakı qalır.
+function qiymetleriDinle() {
+  const esas = Object.fromEntries(HEDIYYE_KATALOQ.map((h) => [h.id, h.qiymet]));
+  onValue(ref(rtdb, 'sistem/hediyyeQiymet'), (snap) => {
+    const yeni = snap.val() || {};
+    HEDIYYE_KATALOQ.forEach((cfg) => {
+      const n = Number(yeni[cfg.id]);
+      const qiymet = Number.isInteger(n) && n > 0 ? n : esas[cfg.id];
+      const obyekt = window.HEDIYYELER && window.HEDIYYELER[cfg.id];
+      if (cfg.qiymet === qiymet) return;
+      cfg.qiymet = qiymet;
+      if (!obyekt) return;
+      obyekt.qiymet = qiymet;
+      // açıq hədiyyə pəncərəsi yenidən çəkilsin
+      if (typeof window.HediyyeElaveEt === 'function') window.HediyyeElaveEt(obyekt);
+    });
+  });
+}
+
 function hediyyeleriQeydiyyatEt() {
   window.HEDIYYELER = window.HEDIYYELER || {};
   const gozleyenler = [];
@@ -1915,3 +1934,4 @@ function hediyyeleriQeydiyyatEt() {
 }
 
 hediyyeleriQeydiyyatEt();
+qiymetleriDinle();
