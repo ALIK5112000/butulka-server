@@ -168,6 +168,10 @@
             .menu-btn { display:block; }
             .wrap { padding:12px; }
         }
+        .row-inp { display:flex; gap:7px; margin-bottom:7px; }
+        .row-inp .inp { margin:0; flex:1; min-width:0; }
+        .row-inp .btn { flex:none; min-width:92px; }
+        .tag { font-size:10px; font-weight:800; border-radius:6px; padding:2px 6px; margin-left:4px; background:var(--panel2); }
     </style>
 </head>
 <body>
@@ -201,80 +205,60 @@
 
         <div class="wrap" id="mainWrap">
 
-            <!-- 1. JETON VƏ BONUS GÖNDƏR + LOGLAR (Admin, Adminka, Satıcı) -->
-            <div class="acc-item" data-roles="admin,adminka,dealer" data-page="send" data-group="İQTİSADİYYAT" data-icon="🪙" data-title="Jeton və bonus">
-                <h2 class="page-head">🪙 Jeton və bonus</h2>
-                <div class="acc-body">
-                    <div class="sub-box">
-                        <div class="sub-title">🪙 Jeton Göndər</div>
-                        <input type="text" id="jetonTargetInp" class="inp" placeholder="İstifadəçinin ID-si və ya adı..." oninput="previewTarget('jetonTargetInp', 'jetonPreview')">
-                        <div id="jetonPreview" class="found-badge" style="display:none;"></div>
-                        <input type="number" id="jetonAmountInp" class="inp" placeholder="Jeton miqdarı (məs: 1000)">
-                        <button class="btn c-green w-100" onclick="sendCurrency('jetons', 'jetonTargetInp', 'jetonAmountInp', 'Jeton')">✅ Jeton Göndər</button>
+            <!-- 1. OYUNÇULAR -->
+            <div class="acc-item" data-roles="admin,adminka,mod,dealer" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
+                <h2 class="page-head">👥 Oyunçular</h2>
+
+                <div id="plCard" style="display:none;">
+                    <button class="btn c-gray" onclick="closePlayer()" style="margin-bottom:10px;">← Siyahı</button>
+                    <div id="plInfo" class="sub-box"></div>
+                    <input type="hidden" id="jetonTargetInp"><input type="hidden" id="bonusTargetInp"><input type="hidden" id="rateSearchInp">
+                    <input type="hidden" id="idFindInp"><input type="hidden" id="banIdInp"><input type="hidden" id="muteIdInp"><input type="hidden" id="roleTargetInp">
+                    <div id="idFindPreview" style="display:none;"></div>
+
+                    <div class="sub-box" data-subroles="admin,adminka,dealer">
+                        <div class="sub-title">🪙 Balans</div>
+                        <div class="row-inp"><input type="number" id="jetonAmountInp" class="inp" placeholder="Jeton miqdarı"><button class="btn c-green" onclick="sendCurrency('jetons','jetonTargetInp','jetonAmountInp','Jeton')">Jeton ver</button></div>
+                        <div class="row-inp"><input type="number" id="bonusAmountInp" class="inp" placeholder="Bonus (ürək) miqdarı"><button class="btn c-blue" onclick="sendCurrency('hearts','bonusTargetInp','bonusAmountInp','Bonus')">Bonus ver</button></div>
                     </div>
-
-                    <div class="sub-box">
-                        <div class="sub-title">🎁 Bonus (Ürək) Göndər</div>
-                        <input type="text" id="bonusTargetInp" class="inp" placeholder="İstifadəçinin ID-si və ya adı..." oninput="previewTarget('bonusTargetInp', 'bonusPreview')">
-                        <div id="bonusPreview" class="found-badge" style="display:none;"></div>
-                        <input type="number" id="bonusAmountInp" class="inp" placeholder="Bonus miqdarı (məs: 100)">
-                        <button class="btn c-blue w-100" onclick="sendCurrency('hearts', 'bonusTargetInp', 'bonusAmountInp', 'Bonus')">🎁 Bonus Göndər</button>
-                    </div>
-
-                    <div class="sub-box" id="transferLogsBox" style="display:none; margin-bottom:0;">
-                        <div class="sub-title">📜 Kim Kimə Nə Qədər Göndərib (Canlı Nəzarət)</div>
-                        <div id="logsContainer" style="max-height:200px; overflow-y:auto;">Yüklənir...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. REYTİNQLƏR (ÖPÜŞ, MAHNı, SMAYLİK + 30 GÜNLÜK 0-DA DONDURMA VƏ BƏRPA) -->
-            <div class="acc-item" data-roles="admin,adminka" data-page="rating" data-group="OYUNÇULAR" data-icon="🏆" data-title="Reytinqlər">
-                <h2 class="page-head">🏆 Reytinqlər</h2>
-                <div class="acc-body">
-                    <p class="hint">Oyunçunu ID və ya adı ilə real vaxtda tap, xalını dəyiş və ya 30 günlük 0-da dondur (30 gün sonra köhnə xalı avtomatik qayıdır).</p>
-                    <input type="text" id="rateSearchInp" class="inp" placeholder="Oyunçunun adını və ya ID-sini yaz..." oninput="searchRatingUser()">
-                    <div id="ratingUserPanel"></div>
-                </div>
-            </div>
-
-            <!-- 3. ID NÖMRƏSİ DƏYİŞ / ID YERİNƏ AD YAZ -->
-            <div class="acc-item" data-roles="admin" data-page="id" data-group="OYUNÇULAR" data-icon="🆔" data-title="ID dəyiş">
-                <h2 class="page-head">🆔 ID dəyiş</h2>
-                <div class="acc-body">
-                    <p class="hint">Özün də daxil olmaqla istənilən oyunçunun hazırkı ID-sini və ya adını yaz, yeni ID rəqəmi və ya söz (məs: <b>Admin</b>, <b>511</b>) təyin et.</p>
-                    <input type="text" id="idFindInp" class="inp" placeholder="Hazırkı ID və ya Ad..." oninput="previewTarget('idFindInp', 'idFindPreview')">
-                    <div id="idFindPreview" class="found-badge" style="display:none;"></div>
-                    <input type="text" id="newIdValueInp" class="inp" placeholder="Yeni ID nömrəsi və ya Ad yaz...">
-                    <button class="btn c-blue w-100" onclick="updateUserCustomId()">💾 Bazada ID-ni Dəyiş</button>
-                </div>
-            </div>
-
-            <!-- 4. BAN ETMƏK & ÇATDA SUSDURMAQ -->
-            <div class="acc-item" data-roles="admin,adminka,mod" data-page="ban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban və susdurma">
-                <h2 class="page-head">🚫 Ban və susdurma</h2>
-                <div class="acc-body">
                     <div class="sub-box" data-subroles="admin,adminka">
-                        <div class="sub-title">🚫 Oyundan Ban Et / Banı Aç</div>
-                        <input type="text" id="banIdInp" class="inp" placeholder="Oyunçunun ID nömrəsi və ya adı..." oninput="previewTarget('banIdInp', 'banPreview')">
-                        <div id="banPreview" class="found-badge" style="display:none;"></div>
-                        <div class="g-2">
-                            <button class="btn c-red" onclick="setBanStatus(true)">🚫 Ban Et</button>
-                            <button class="btn c-green" onclick="setBanStatus(false)">✅ Banı Aç</button>
-                        </div>
+                        <div class="sub-title">🏆 Reytinqlər</div>
+                        <div id="ratingUserPanel"></div>
                     </div>
-
-                    <div class="sub-box" style="margin-bottom:0;">
-                        <div class="sub-title">🔇 Çatda Susdur (Günlük / Aylıq)</div>
-                        <input type="text" id="muteIdInp" class="inp" placeholder="Oyunçunun ID nömrəsi və ya adı..." oninput="previewTarget('muteIdInp', 'mutePreview')">
-                        <div id="mutePreview" class="found-badge" style="display:none;"></div>
-                        <div class="g-3">
-                            <button class="btn c-yellow" onclick="setChatMute(1)">1 Günlük</button>
-                            <button class="btn c-red" onclick="setChatMute(30)">1 Aylıq</button>
-                            <button class="btn c-green" onclick="setChatMute(0)">Səsi Aç</button>
-                        </div>
+                    <div class="sub-box" data-subroles="admin,adminka,mod">
+                        <div class="sub-title">🚫 Moderasiya</div>
+                        <div class="g-2" data-subroles="admin,adminka" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanStatus(true)">Ban et</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
+                        <div class="g-3"><button class="btn c-yellow" onclick="setChatMute(1)">1 gün sustur</button><button class="btn c-red" onclick="setChatMute(30)">1 ay sustur</button><button class="btn c-green" onclick="setChatMute(0)">Səsi aç</button></div>
                     </div>
+                    <div class="sub-box" data-subroles="admin">
+                        <div class="sub-title">🆔 ID / xüsusi ad</div>
+                        <div class="row-inp"><input type="text" id="newIdValueInp" class="inp" placeholder="Yeni ID və ya ad"><button class="btn c-blue" onclick="updateUserCustomId()">Dəyiş</button></div>
+                    </div>
+                    <div class="sub-box" data-subroles="admin">
+                        <div class="sub-title">🎖️ Səlahiyyət</div>
+                        <div class="g-2"><button class="btn c-red" onclick="assignRole('adminka')">Adminka</button><button class="btn c-yellow" onclick="assignRole('mod')">Moderator</button><button class="btn c-green" onclick="assignRole('dealer')">Satıcı</button><button class="btn c-gray" onclick="assignRole('user')">Geri al</button></div>
+                    </div>
+                    <button class="btn c-purple w-100" data-subroles="admin" onclick="openRibbon()">🎀 Bu oyunçuya lent</button>
                 </div>
+
+                <div id="plListBox">
+                    <input type="text" id="plSearch" class="inp" placeholder="Ad və ya ID ilə axtar..." oninput="plPage=0;renderPlayers()">
+                    <select id="plFilter" class="inp" onchange="plPage=0;renderPlayers()">
+                        <option value="all">Hamısı</option><option value="ban">🚫 Banlılar</option><option value="mute">🔇 Susdurulanlar</option><option value="staff">🎖️ Səlahiyyətlilər</option>
+                    </select>
+                    <div id="plCount" class="hint"></div>
+                    <div id="plList"></div>
+                    <div class="g-2"><button class="btn c-gray" id="plPrev" onclick="plPage--;renderPlayers()">← Əvvəlki</button><button class="btn c-gray" id="plNext" onclick="plPage++;renderPlayers()">Növbəti →</button></div>
+                </div>
+            </div>
+
+            <!-- 2. ƏMƏLİYYAT TARİXÇƏSİ -->
+            <div class="acc-item" data-roles="admin" data-page="logs" data-group="İQTİSADİYYAT" data-icon="📜" data-title="Əməliyyat tarixçəsi">
+                <h2 class="page-head">📜 Əməliyyat tarixçəsi</h2>
+                <div class="sub-box" id="transferLogsBox" style="display:none; margin-bottom:0;">
+                        <div class="sub-title">📜 Kim Kimə Nə Qədər Göndərib (Canlı Nəzarət)</div>
+                        <div id="logsContainer" style="max-height:65vh; overflow-y:auto;">Yüklənir...</div>
+                    </div>
             </div>
 
             <!-- 5. MASADAN ATMA VƏ ÇATI SİLMƏ -->
@@ -304,26 +288,22 @@
             <div class="acc-item" data-roles="admin,adminka,mod" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
                 <h2 class="page-head">👻 Görünməz rejim</h2>
                 <div class="acc-body">
-                    <p class="hint">Masa nömrəsini yaz və gizli gir — masada görünməyəcəksən, amma oyunçulara hədiyyə göndərə biləcəksən.</p>
+                    <p class="hint">Masa nömrəsini yaz və gizli gir — masada yer tutmayacaqsan, yalnız baxacaqsan. Çata yazsan və ya hədiyyə atsan, görünəcəksən.</p>
                     <div class="g-2" style="margin-bottom:8px;">
                         <input type="text" id="ghostRoomInp" class="inp" style="margin-bottom:0;" value="511" placeholder="Masa №">
                         <button class="btn c-purple" onclick="goGhostMode()">👻 Gizli Modda Gir</button>
                     </div>
                     <button class="btn c-gray w-100" onclick="leaveGhostMode()">👁️ Görünən Rejimə Qayıt</button>
-                </div>
-            </div>
 
-            <!-- 7. SATICI, MOD VƏ ADMİNKA TƏYİN ET / GERİ AL -->
-            <div class="acc-item" data-roles="admin" data-page="roles" data-group="MODERASİYA" data-icon="🎖️" data-title="Satıcı / Mod / Adminka">
-                <h2 class="page-head">🎖️ Satıcı / Mod / Adminka</h2>
-                <div class="acc-body">
-                    <input type="text" id="roleTargetInp" class="inp" placeholder="İstifadəçinin ID nömrəsi və ya adı..." oninput="previewTarget('roleTargetInp', 'rolePreview')">
-                    <div id="rolePreview" class="found-badge" style="display:none;"></div>
-                    <div class="g-2" style="margin-bottom:8px;">
-                        <button class="btn c-red" onclick="assignRole('adminka')">🔴 Adminka Ver</button>
-                        <button class="btn c-yellow" onclick="assignRole('mod')">🟡 Mod Ver</button>
-                        <button class="btn c-green" onclick="assignRole('dealer')">🟢 Satıcı Ver</button>
-                        <button class="btn c-gray" onclick="assignRole('user')">❌ Səlahiyyəti Geri Al</button>
+                    <div data-subroles="admin" style="margin-top:14px;">
+                        <div class="sub-box">
+                            <div class="sub-title">🎖️ Moderatorlara ruh icazəsi</div>
+                            <div id="ruhModlar"></div>
+                        </div>
+                        <div class="sub-box">
+                            <div class="sub-title">📋 Ruh modu qeydləri</div>
+                            <div id="ruhLog" style="max-height:300px;overflow-y:auto;"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -538,6 +518,7 @@
             if (myRole === "admin") {
                 document.getElementById("transferLogsBox").style.display = "block";
                 listenLogs();
+                listenRuhLog();
                 listenMaintenance();
             }
 
@@ -556,10 +537,8 @@
             onSnapshot(collection(fsdb, "users"), (s) => {
                 allUsers = [];
                 s.forEach(d => allUsers.push({ docId: d.id, ...d.data() }));
-                searchRatingUser();
-                if (document.getElementById("idFindInp").value.trim()) {
-                    previewTarget("idFindInp", "idFindPreview");
-                }
+                renderPlayers();
+                renderRuhModlar();
             });
 
             loadTableSeats();
@@ -886,11 +865,13 @@
         window.goGhostMode = async function() {
             const masa = document.getElementById("ghostRoomInp").value.trim() || "511";
             await updateDoc(doc(fsdb, "users", sessionUser.docId), { gizli: true });
+            localStorage.setItem("ruhModu", "1");
             location.href = `oyun.html?masa=${masa}&v=${Date.now()}`;
         };
 
         window.leaveGhostMode = async function() {
             await updateDoc(doc(fsdb, "users", sessionUser.docId), { gizli: false });
+            localStorage.removeItem("ruhModu");
             alert("👁️ Görünən rejimə qayıtdınız.");
         };
 
@@ -1101,6 +1082,82 @@
             if (on && !icazeli.length) return alert("Ən azı 1 icazəli ID yaz!");
             await set(ref(rtdb, "sistem/texniki"), { aktiv: on, icazeli, vaxt: Date.now() });
             alert(on ? "🛠️ Texniki işlər rejimi açıldı!" : "✅ Oyun hamıya açıldı!");
+        };
+
+        // OYUNÇULAR: siyahı və oyunçu kartı
+        const PER = 25;
+        window.plPage = 0;
+        let plUid = null;
+        const ROLE_NAMES = { admin: "Admin", adminka: "Adminka", mod: "Moderator", dealer: "Satıcı" };
+        const isMuted = (u) => Number(u.mutedUntil) > Date.now();
+        const tags = (u) => (u.banned ? '<span class="tag">🚫 Ban</span>' : "") + (isMuted(u) ? '<span class="tag">🔇 Susdurulub</span>' : "") + (ROLE_NAMES[u.role] ? `<span class="tag">🎖️ ${ROLE_NAMES[u.role]}</span>` : "");
+        const shownId = (u) => esc(u.customId || u.id);
+
+        // RUH İCAZƏLƏRİ
+        function renderRuhModlar() {
+            document.getElementById("ruhModlar").innerHTML = allUsers.filter(u => u.role === "mod" || u.role === "adminka").map(u => `
+                <div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}</span>
+                <button class="btn ${u.ruhIcaze ? "c-red" : "c-green"}" data-uid="${esc(u.docId)}" onclick="toggleRuhIcaze(this.dataset.uid)">${u.ruhIcaze ? "İcazəni al" : "İcazə ver"}</button></div>`
+            ).join("") || '<div class="hint">Moderator yoxdur. Oyunçu kartından rütbə ver.</div>';
+        }
+        window.toggleRuhIcaze = async function(uid) {
+            const u = allUsers.find(x => x.docId === uid);
+            if (u) await updateDoc(doc(fsdb, "users", uid), { ruhIcaze: !u.ruhIcaze });
+        };
+        function listenRuhLog() {
+            onSnapshot(query(collection(fsdb, "ruh_log"), orderBy("vaxt", "desc"), limit(50)), (snap) => {
+                let html = "";
+                snap.forEach(d => { const l = d.data(); html += `<div class="log-row">${fmtT(l.vaxt)} · <b>${esc(l.kim)}</b> · masa ${esc(l.masa)} · ${esc(l.is)} ${esc(l.kime)}</div>`; });
+                document.getElementById("ruhLog").innerHTML = html || '<div class="hint">Qeyd yoxdur.</div>';
+            });
+        }
+
+        window.renderPlayers = function() {
+            const q = document.getElementById("plSearch").value.trim().toLowerCase();
+            const f = document.getElementById("plFilter").value;
+            const list = allUsers.filter(u =>
+                (!q || [u.username, u.id, u.customId].some(v => String(v || "").toLowerCase().includes(q))) &&
+                (f === "all" || (f === "ban" && u.banned) || (f === "mute" && isMuted(u)) || (f === "staff" && ROLE_NAMES[u.role]))
+            ).sort((a, b) => String(a.username || "").localeCompare(String(b.username || ""), "az"));
+            const pages = Math.max(1, Math.ceil(list.length / PER));
+            window.plPage = Math.min(Math.max(0, window.plPage), pages - 1);
+            document.getElementById("plCount").textContent = `${list.length} oyunçu · səhifə ${window.plPage + 1}/${pages}`;
+            document.getElementById("plList").innerHTML = list.slice(window.plPage * PER, (window.plPage + 1) * PER).map(u => `
+                <div class="msg-row" data-uid="${esc(u.docId)}" onclick="openPlayer(this.dataset.uid)">
+                    <div style="flex:1;min-width:0;"><b>${esc(u.username)}</b>${tags(u)}<div class="hint" style="margin:0;">ID: ${shownId(u)} · 🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div></div>
+                    <span>›</span>
+                </div>`).join("") || '<div class="hint">Oyunçu tapılmadı.</div>';
+            document.getElementById("plPrev").disabled = window.plPage === 0;
+            document.getElementById("plNext").disabled = window.plPage >= pages - 1;
+            renderPlayerCard();
+        };
+
+        function renderPlayerCard() {
+            const u = allUsers.find(x => x.docId === plUid);
+            document.getElementById("plCard").style.display = u ? "block" : "none";
+            document.getElementById("plListBox").style.display = u ? "none" : "block";
+            ["jetonTargetInp", "bonusTargetInp", "rateSearchInp", "idFindInp", "banIdInp", "muteIdInp", "roleTargetInp"]
+                .forEach(id => document.getElementById(id).value = u ? u.docId : "");
+            if (!u) return;
+            document.getElementById("plInfo").innerHTML = `<div style="font-size:18px;font-weight:800;">${esc(u.username)}</div>
+                <div class="hint">ID: ${shownId(u)}</div><div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div><div style="margin-top:6px;">${tags(u)}</div>`;
+            searchRatingUser();
+        }
+
+        window.openPlayer = function(uid) {
+            plUid = uid;
+            ["jetonAmountInp", "bonusAmountInp", "newIdValueInp"].forEach(id => document.getElementById(id).value = "");
+            document.getElementById("ratingUserPanel").innerHTML = "";
+            renderPlayerCard();
+            window.scrollTo(0, 0);
+        };
+        window.closePlayer = function() { plUid = null; renderPlayers(); };
+        window.openRibbon = function() {
+            const u = allUsers.find(x => x.docId === plUid);
+            if (!u) return;
+            document.getElementById("lentTargetInp").value = u.docId;
+            previewTarget("lentTargetInp", "lentPreview");
+            location.hash = "#/ribbon";
         };
 
         init();
