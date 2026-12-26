@@ -624,8 +624,11 @@ async function dublikatlariSil(uid, saxlaIndeks = null) {
   }
 }
 
+// Ruh modu: admin masanı görür, amma yer tutmur
+const ruhModu = () => localStorage.getItem("ruhModu") === "1";
+
 async function saxla(oyuncu, k, movcud) {
-  if (sessiyaBloklanib) return;
+  if (sessiyaBloklanib || ruhModu()) return;
   const r = ref(rtdb, `${yol}/${k}`);
   oturmusam = true;
   sonYerYaz(k, oyuncu.uid);
@@ -637,7 +640,7 @@ async function saxla(oyuncu, k, movcud) {
 }
 
 async function yerTutIc(oyuncu, istisna) {
-  if (sessiyaBloklanib) return false;
+  if (sessiyaBloklanib || ruhModu()) return false;
   const hamisi = Object.keys(xamData).length ? xamData : ((await get(ref(rtdb, yol))).val() || {});
 
   if (istisna === null) {
@@ -709,6 +712,12 @@ const yerTut = (oyuncu) => yerTutIc(oyuncu, null);
 
 async function oturacaqTap(oyuncu) {
   if (sessiyaBloklanib) return;
+  if (ruhModu()) {
+    // əvvəldən qalmış yerim varsa silinsin
+    const h = (await get(ref(rtdb, yol))).val() || {};
+    for (const k in h) if (h[k] && String(h[k].uid) === String(oyuncu.uid)) await remove(ref(rtdb, `${yol}/${k}`));
+    return;
+  }
   if (window.TepikVur && window.TepikVur.qadagaVarmi(MASA_NOMRESI)) return;
 
   const hamisi = Object.keys(xamData).length ? xamData : ((await get(ref(rtdb, yol))).val() || {});
@@ -874,7 +883,7 @@ async function katil(cari, profilP) {
     aktivOyuncu = cariProfilObyekti(cari);
 
     const evYer = sonYerOxu(cari.docId);
-    if (evYer !== null && !xamData[evYer]) {
+    if (!ruhModu() && evYer !== null && !xamData[evYer]) {
       oturmusam = true;
       yerliGoster(evYer, aktivOyuncu);
     }
