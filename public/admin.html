@@ -261,6 +261,15 @@
                     </div>
             </div>
 
+            <!-- ONLINE -->
+            <div class="acc-item" data-roles="admin" data-page="online" data-group="OYUNÇULAR" data-icon="🟢" data-title="Online oyunçular">
+                <h2 class="page-head">🟢 Online oyunçular</h2>
+                <div class="acc-body">
+                    <div id="onlineSay" class="found-badge">Yüklənir...</div>
+                    <div id="onlineList"></div>
+                </div>
+            </div>
+
             <!-- BAN -->
             <div class="acc-item" data-roles="admin" data-page="ban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban et / aç">
                 <h2 class="page-head">🚫 Ban et / aç</h2>
@@ -304,29 +313,6 @@
                     <div class="g-2">
                         <button class="btn c-gray" onclick="bulkPreview()">🔎 Yoxla</button>
                         <button class="btn c-green" id="bulkSend" onclick="bulkSend()">🎁 Göndər</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 5. MASADAN ATMA VƏ ÇATI SİLMƏ -->
-            <div class="acc-item" data-roles="admin,adminka,mod" data-page="table" data-group="MODERASİYA" data-icon="🪑" data-title="Masadan atma və çat">
-                <h2 class="page-head">🪑 Masadan atma və çat</h2>
-                <div class="acc-body">
-                    <div class="sub-box">
-                        <div class="sub-title">🥾 Masadakı Oyunçuları Gör və Masadan At</div>
-                        <div class="g-2">
-                            <input type="text" id="kickTableInp" class="inp" style="margin-bottom:0;" value="511" placeholder="Masa №">
-                            <button class="btn c-blue" onclick="loadTableSeats()">Oyunçuları Göstər</button>
-                        </div>
-                        <div id="kickSeatsContainer" style="margin-top:10px;"></div>
-                    </div>
-
-                    <div class="sub-box" style="margin-bottom:0;">
-                        <div class="sub-title">🧹 Masanın Çatını Təmizlə</div>
-                        <div class="g-2">
-                            <input type="text" id="clearChatTableInp" class="inp" style="margin-bottom:0;" value="511" placeholder="Masa №">
-                            <button class="btn c-red" onclick="wipeTableChat()">Çatı Təmizlə</button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -475,7 +461,6 @@
         let me = null;
         let myRole = "user";
         let allUsers = [];
-        let tableUnsub = null;
         let autoRestoreInFlight = new Set();
 
         const ADMIN_UID = "fpMGhfUsyENS4huCfa1eVyJEy8C3";
@@ -593,12 +578,11 @@
                 renderPlayers();
                 renderRuhModlar();
                 renderBan();
+                renderOnline();
             });
 
-            loadTableSeats();
-
             if (myRole === "admin" || myRole === "adminka") listenAdminMessages();
-            if (myRole === "admin") listenQiymet();
+            if (myRole === "admin") { listenQiymet(); listenOnline(); }
         }
 
         // 10. BAŞ ADMİN PAROLUNU DƏYİŞ (e-poçt ilə)
@@ -809,6 +793,25 @@
                 alert("✅ Hazırdır");
             } catch (e) { alert("Xəta: " + e.message); }
         };
+
+        // ONLINE SAYĞACI
+        let onlineData = {};
+        function renderOnline() {
+            const list = Object.entries(onlineData).map(([uid, pencereler]) => {
+                const hamisi = Object.values(pencereler || {});
+                const oyun = hamisi.find(x => x.yer === "oyun");
+                return { u: allUsers.find(x => x.docId === uid), oyun };
+            }).filter(x => x.u).sort((a, b) => !!b.oyun - !!a.oyun);
+            const oyunda = list.filter(x => x.oyun).length;
+            document.getElementById("onlineSay").textContent = `Online: ${list.length} · Oyunda: ${oyunda} · Saytda: ${list.length - oyunda}`;
+            document.getElementById("onlineList").innerHTML = list.map(({ u, oyun }) =>
+                `<div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}</span><span class="tag">${oyun ? "🎮 Masa " + esc(oyun.masa) : "🏠 Saytda"}</span></div>`
+            ).join("") || '<div class="hint">Hazırda online oyunçu yoxdur.</div>';
+        }
+        function listenOnline() {
+            onValue(ref(rtdb, "sistem/onlayn"), (s) => { onlineData = s.val() || {}; renderOnline(); },
+                (e) => { document.getElementById("onlineSay").textContent = "Xəta: " + e.message; });
+        }
 
         // HƏDİYYƏ QİYMƏTLƏRİ
         function listenQiymet() {
@@ -1045,45 +1048,6 @@
                 mutedUntil: days > 0 ? Date.now() + ms : 0
             });
             alert(days > 0 ? `🔇 ${u.username} ${days < 1 ? days * 24 + " saatlıq" : days + " günlük"} çatda susduruldu!` : `🔊 ${u.username} çat səsi açıldı!`);
-        };
-
-        // 5. MASADAN ATMA VƏ ÇATI SİLMƏ
-        window.loadTableSeats = function() {
-            const masa = document.getElementById("kickTableInp").value.trim() || "511";
-            if (tableUnsub) tableUnsub();
-            tableUnsub = onValue(ref(rtdb, `masalar/${masa}/oturacaqlar`), (snap) => {
-                const seats = snap.val() || {};
-                const box = document.getElementById("kickSeatsContainer");
-                let html = "";
-                Object.entries(seats).forEach(([idx, p]) => {
-                    if (p && p.uid) {
-                        html += `
-                            <div class="seat-row">
-                                <span><b>#${Number(idx) + 1}</b> ${esc(p.ad)}</span>
-                                <button class="btn c-red" style="padding:6px 10px;" onclick="kickFromTable('${masa}', '${idx}', '${p.uid}', '${esc(String(p.ad || "").replace(/['\\]/g, ""))}')">Masadan At</button>
-                            </div>
-                        `;
-                    }
-                });
-                box.innerHTML = html || `<div class="hint">Masa ${masa} hazırda boşdur.</div>`;
-            });
-        };
-
-        window.kickFromTable = async function(masa, idx, uid, playerName) {
-            await remove(ref(rtdb, `masalar/${masa}/oturacaqlar/${idx}`));
-            await set(ref(rtdb, `sistem/kick/${uid}`), Date.now());
-            await push(ref(rtdb, `masalar/${masa}/chat`), {
-                isAdminBroadcast: true,
-                ad: "Admin",
-                metn: `⚠️ ${playerName} admin tərəfindən qovuldu!`,
-                vaxt: serverTimestamp()
-            });
-        };
-
-        window.wipeTableChat = async function() {
-            const masa = document.getElementById("clearChatTableInp").value.trim() || "511";
-            await remove(ref(rtdb, `masalar/${masa}/chat`));
-            alert(`🧹 Masa ${masa} çatı tamamilə təmizləndi!`);
         };
 
         // 6. GÖRÜNMƏZ (GHOST) REJİM
