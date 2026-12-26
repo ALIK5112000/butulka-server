@@ -131,6 +131,43 @@
         .bub small { display:block; font-size:9px; opacity:.6; text-align:right; margin-top:3px; }
         .bub.pl { align-self:flex-start; background:#1e223d; }
         .bub.ad { align-self:flex-end; background:#2563eb; }
+
+        /* ===== YENİ GÖRÜNÜŞ: yan menyu + səhifələr ===== */
+        :root { --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --border:#2a2e38; --text:#e8e8ea; --muted:#9aa0aa; --accent:#5b8def; }
+        body { background:var(--bg); color:var(--text); font-size:14px; padding-bottom:0; }
+        .lock-box, .acc-item { background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+        .topbar { background:var(--bg); border-bottom:1px solid var(--border); justify-content:flex-start; gap:10px; }
+        .topbar h1 { margin-right:auto; }
+        .btn-back, .menu-btn { background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:7px 12px; cursor:pointer; }
+        .menu-btn { display:none; }
+        .side { position:fixed; top:0; left:0; bottom:0; width:250px; background:var(--panel); border-right:1px solid var(--border); padding:14px 10px; overflow-y:auto; z-index:80; }
+        .side .brand { font-weight:800; font-size:15px; padding:0 6px 12px; }
+        .nav-group { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.06em; padding:14px 8px 6px; }
+        .nav-link { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:6px; color:var(--text); text-decoration:none; font-size:13px; }
+        .nav-link:hover { background:var(--panel2); }
+        .nav-link.active { background:var(--accent); color:#fff; }
+        .nav-link .msg-dot { margin-left:auto; }
+        .main { margin-left:250px; }
+        .wrap { max-width:900px; padding:20px; }
+        .acc-item { display:none; padding:16px; }
+        .acc-item.active { display:block; }
+        .acc-item .acc-body { display:block; padding:0; }
+        .page-head { margin:0 0 14px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+        .sub-box { background:var(--panel2); border-color:var(--border); border-radius:8px; }
+        .inp, .rate-inp { background:var(--bg); border-color:var(--border); border-radius:6px; color:var(--text); }
+        .inp:focus { border-color:var(--accent); }
+        .btn { border-radius:6px; }
+        .c-blue { background:var(--accent); }
+        .log-row, .seat-row, .msg-row, .rate-card { background:var(--bg); border-radius:6px; }
+        .nav-shade { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:70; }
+        @media (max-width:760px) {
+            .side { transform:translateX(-100%); transition:transform .2s; }
+            body.nav-open .side { transform:none; }
+            body.nav-open .nav-shade { display:block; }
+            .main { margin-left:0; }
+            .menu-btn { display:block; }
+            .wrap { padding:12px; }
+        }
     </style>
 </head>
 <body>
@@ -150,7 +187,14 @@
 
     <!-- ƏSAS İDARƏETMƏ PANELİ -->
     <div id="panelRoot" style="display:none;">
+        <aside class="side">
+            <div class="brand">🛡️ Butulka Baku</div>
+            <nav id="nav"></nav>
+        </aside>
+        <div class="nav-shade" onclick="document.body.classList.remove('nav-open')"></div>
+        <div class="main">
         <div class="topbar">
+            <button class="menu-btn" onclick="document.body.classList.toggle('nav-open')" aria-label="Menyu">☰</button>
             <h1 id="topRoleTitle">🛡️ İdarəetmə Paneli</h1>
             <button class="btn-back" onclick="location.href='profil.html'">← Profil</button>
         </div>
@@ -158,11 +202,8 @@
         <div class="wrap" id="mainWrap">
 
             <!-- 1. JETON VƏ BONUS GÖNDƏR + LOGLAR (Admin, Adminka, Satıcı) -->
-            <div class="acc-item open" data-roles="admin,adminka,dealer">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🪙 1. Jeton və Bonus Göndər</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka,dealer" data-page="send" data-group="İQTİSADİYYAT" data-icon="🪙" data-title="Jeton və bonus">
+                <h2 class="page-head">🪙 Jeton və bonus</h2>
                 <div class="acc-body">
                     <div class="sub-box">
                         <div class="sub-title">🪙 Jeton Göndər</div>
@@ -188,11 +229,8 @@
             </div>
 
             <!-- 2. REYTİNQLƏR (ÖPÜŞ, MAHNı, SMAYLİK + 30 GÜNLÜK 0-DA DONDURMA VƏ BƏRPA) -->
-            <div class="acc-item" data-roles="admin,adminka">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🏆 2. Reytinqlər (Öpüş, Mahnı, Smaylik)</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka" data-page="rating" data-group="OYUNÇULAR" data-icon="🏆" data-title="Reytinqlər">
+                <h2 class="page-head">🏆 Reytinqlər</h2>
                 <div class="acc-body">
                     <p class="hint">Oyunçunu ID və ya adı ilə real vaxtda tap, xalını dəyiş və ya 30 günlük 0-da dondur (30 gün sonra köhnə xalı avtomatik qayıdır).</p>
                     <input type="text" id="rateSearchInp" class="inp" placeholder="Oyunçunun adını və ya ID-sini yaz..." oninput="searchRatingUser()">
@@ -201,11 +239,8 @@
             </div>
 
             <!-- 3. ID NÖMRƏSİ DƏYİŞ / ID YERİNƏ AD YAZ -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🆔 3. ID Dəyiş / ID Yerinə Ad Yaz</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="id" data-group="OYUNÇULAR" data-icon="🆔" data-title="ID dəyiş">
+                <h2 class="page-head">🆔 ID dəyiş</h2>
                 <div class="acc-body">
                     <p class="hint">Özün də daxil olmaqla istənilən oyunçunun hazırkı ID-sini və ya adını yaz, yeni ID rəqəmi və ya söz (məs: <b>Admin</b>, <b>511</b>) təyin et.</p>
                     <input type="text" id="idFindInp" class="inp" placeholder="Hazırkı ID və ya Ad..." oninput="previewTarget('idFindInp', 'idFindPreview')">
@@ -216,11 +251,8 @@
             </div>
 
             <!-- 4. BAN ETMƏK & ÇATDA SUSDURMAQ -->
-            <div class="acc-item" data-roles="admin,adminka,mod">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🚫 4. Ban Etmək & 🔇 Çatda Susdurmaq</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka,mod" data-page="ban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban və susdurma">
+                <h2 class="page-head">🚫 Ban və susdurma</h2>
                 <div class="acc-body">
                     <div class="sub-box" data-subroles="admin,adminka">
                         <div class="sub-title">🚫 Oyundan Ban Et / Banı Aç</div>
@@ -246,11 +278,8 @@
             </div>
 
             <!-- 5. MASADAN ATMA VƏ ÇATI SİLMƏ -->
-            <div class="acc-item" data-roles="admin,adminka,mod">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🪑 5. Masadan Atma & Çatı Silmə</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka,mod" data-page="table" data-group="MODERASİYA" data-icon="🪑" data-title="Masadan atma və çat">
+                <h2 class="page-head">🪑 Masadan atma və çat</h2>
                 <div class="acc-body">
                     <div class="sub-box">
                         <div class="sub-title">🥾 Masadakı Oyunçuları Gör və Masadan At</div>
@@ -272,11 +301,8 @@
             </div>
 
             <!-- 6. GÖRÜNMƏZ (GHOST) REJİM -->
-            <div class="acc-item" data-roles="admin,adminka,mod">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>👻 6. Görünməz Rejim (Gizli Giriş)</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka,mod" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
+                <h2 class="page-head">👻 Görünməz rejim</h2>
                 <div class="acc-body">
                     <p class="hint">Masa nömrəsini yaz və gizli gir — masada görünməyəcəksən, amma oyunçulara hədiyyə göndərə biləcəksən.</p>
                     <div class="g-2" style="margin-bottom:8px;">
@@ -288,11 +314,8 @@
             </div>
 
             <!-- 7. SATICI, MOD VƏ ADMİNKA TƏYİN ET / GERİ AL -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🎖️ 7. Satıcı / Mod / Adminka Təyin Et & Geri Al</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="roles" data-group="MODERASİYA" data-icon="🎖️" data-title="Satıcı / Mod / Adminka">
+                <h2 class="page-head">🎖️ Satıcı / Mod / Adminka</h2>
                 <div class="acc-body">
                     <input type="text" id="roleTargetInp" class="inp" placeholder="İstifadəçinin ID nömrəsi və ya adı..." oninput="previewTarget('roleTargetInp', 'rolePreview')">
                     <div id="rolePreview" class="found-badge" style="display:none;"></div>
@@ -306,11 +329,8 @@
             </div>
 
             <!-- 8. OYUNA YENİLƏMƏ VER -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🔄 8. Oyuna Yeniləmə Ver</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="reload" data-group="SİSTEM" data-icon="🔄" data-title="Oyuna yeniləmə">
+                <h2 class="page-head">🔄 Oyuna yeniləmə</h2>
                 <div class="acc-body">
                     <p class="hint">Bu düyməyə basanda oyunda olan bütün oyunçular oyundan çıxarılacaq və yeni versiya ilə avtomatik yenidən oyuna girəcəklər.</p>
                     <button class="btn c-red w-100" onclick="triggerGlobalReload()">🔄 Bütün Oyuna Yeniləmə Ver</button>
@@ -318,11 +338,8 @@
             </div>
 
             <!-- 9. PROFİLSİZ "ADMIN" ADIYLA BÜTÜN MASALARA YAZ -->
-            <div class="acc-item" data-roles="admin,adminka">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>📢 9. "Admin" Adıyla Bütün Masalara Yaz</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka" data-page="broadcast" data-group="OYUN VƏ MASALAR" data-icon="📢" data-title="Bütün masalara mesaj">
+                <h2 class="page-head">📢 Bütün masalara mesaj</h2>
                 <div class="acc-body">
                     <p class="hint">Profil görünmədən yalnız <b>🛡️ Admin</b> adıyla oyundakı bütün masaların çatına real vaxtda mesaj göndərir.</p>
                     <input type="text" id="adminGlobalMsgInp" class="inp" placeholder="Bütün masalara gedəcək mesaj...">
@@ -331,11 +348,8 @@
             </div>
 
             <!-- 10. BAŞ ADMİN LOGİN VƏ PAROLUNU DƏYİŞ -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🔐 10. Admin Giriş Login / Parolunu Dəyiş</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="password" data-group="SİSTEM" data-icon="🔐" data-title="Admin parolu">
+                <h2 class="page-head">🔐 Admin parolu</h2>
                 <div class="acc-body">
                     <p class="hint">Admin parolu Firebase hesabınla idarə olunur. Dəyişmək üçün e-poçtuna link göndərilir.</p>
                     <button class="btn c-green w-100" onclick="resetAdminPass()">📧 Parolu dəyişmək üçün link göndər</button>
@@ -343,11 +357,8 @@
             </div>
 
             <!-- 11. OYUNÇU MESAJLARI -->
-            <div class="acc-item" data-roles="admin,adminka">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>💬 11. Oyunçu Mesajları <span id="msgBadge" class="msg-dot" style="display:none;"></span></span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin,adminka" data-page="messages" data-group="OYUNÇULAR" data-icon="💬" data-title="Oyunçu mesajları">
+                <h2 class="page-head">💬 Oyunçu mesajları</h2>
                 <div class="acc-body">
                     <div id="msgList"></div>
                     <div id="msgChat" style="display:none;">
@@ -361,11 +372,8 @@
             </div>
 
             <!-- 12. PROFİL LENTİ -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🎀 12. Profil Lenti Ver / Götür</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="ribbon" data-group="OYUNÇULAR" data-icon="🎀" data-title="Profil lenti">
+                <h2 class="page-head">🎀 Profil lenti</h2>
                 <div class="acc-body">
                     <p class="hint">Oyunçunun profilində "TOP" yazısının altında görünən hərəkətli lent. ID və ya adı yaz, yazını yaz, üslub seç.</p>
                     <input type="text" id="lentTargetInp" class="inp" placeholder="Oyunçunun ID-si və ya adı..." oninput="previewTarget('lentTargetInp','lentPreview')">
@@ -405,11 +413,8 @@
             </div>
 
             <!-- 13. TEXNİKİ İŞLƏR REJİMİ -->
-            <div class="acc-item" data-roles="admin">
-                <button class="acc-btn" onclick="toggleAcc(this)">
-                    <span>🛠️ 13. Texniki İşlər Rejimi</span>
-                    <span class="arrow">▼</span>
-                </button>
+            <div class="acc-item" data-roles="admin" data-page="maint" data-group="SİSTEM" data-icon="🛠️" data-title="Texniki işlər">
+                <h2 class="page-head">🛠️ Texniki işlər</h2>
                 <div class="acc-body">
                     <p class="hint">Açanda icazəli ID-lərdən başqa hamı oyuna girə bilməz və "Texniki işlər gedir" pəncərəsi görür. Oyunda olanlara da dərhal çıxır.</p>
                     <div id="maintStatus" class="found-badge">Yüklənir...</div>
@@ -421,6 +426,7 @@
                 </div>
             </div>
 
+        </div>
         </div>
     </div>
 
@@ -458,12 +464,29 @@
             return Number.isNaN(n) ? 0 : n;
         }
 
-        window.toggleAcc = function(btn) {
-            const item = btn.parentElement;
-            const wasOpen = item.classList.contains("open");
-            document.querySelectorAll(".acc-item").forEach(el => el.classList.remove("open"));
-            if (!wasOpen) item.classList.add("open");
-        };
+        // Yan menyu: yalnız rola icazəli səhifələr görünür
+        const GROUPS = ["OYUNÇULAR", "MODERASİYA", "OYUN VƏ MASALAR", "İQTİSADİYYAT", "SİSTEM"];
+
+        function showPage() {
+            const all = [...document.querySelectorAll(".acc-item")].filter(el => el.style.display !== "none");
+            const page = all.find(el => el.dataset.page === location.hash.slice(2)) || all[0];
+            document.querySelectorAll(".acc-item").forEach(el => el.classList.toggle("active", el === page));
+            document.querySelectorAll(".nav-link").forEach(l => l.classList.toggle("active", !!page && l.dataset.nav === page.dataset.page));
+            document.body.classList.remove("nav-open");
+            window.scrollTo(0, 0);
+        }
+
+        function buildNav() {
+            const all = [...document.querySelectorAll(".acc-item")].filter(el => el.style.display !== "none");
+            document.getElementById("nav").innerHTML = GROUPS.map(g => {
+                const links = all.filter(el => el.dataset.group === g).map(el =>
+                    `<a class="nav-link" data-nav="${el.dataset.page}" href="#/${el.dataset.page}">${el.dataset.icon} ${el.dataset.title}${el.dataset.page === "messages" ? ' <span id="msgBadge" class="msg-dot" style="display:none;"></span>' : ""}</a>`
+                ).join("");
+                return links ? `<div class="nav-group">${g}</div>${links}` : "";
+            }).join("");
+            window.addEventListener("hashchange", showPage);
+            showPage();
+        }
 
         async function adminAuth() {
             const m = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
@@ -528,6 +551,7 @@
             });
 
             document.getElementById("panelRoot").style.display = "block";
+            buildNav();
 
             onSnapshot(collection(fsdb, "users"), (s) => {
                 allUsers = [];
@@ -570,7 +594,7 @@
             if (!val.trim()) { box.style.display = "none"; return; }
             box.style.display = "block";
             if (u) {
-                box.innerHTML = `✅ Tapıldı: <b>${u.username}</b> (ID: ${u.customId || u.id}) • 🪙 ${u.jetons || 0} • ❤️ ${u.hearts || 0}`;
+                box.innerHTML = `✅ Tapıldı: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)}) • 🪙 ${u.jetons || 0} • ❤️ ${u.hearts || 0}`;
             } else {
                 box.innerHTML = `❌ Bu ID və ya adla oyunçu tapılmadı`;
             }
@@ -616,7 +640,7 @@
                 snap.forEach(d => {
                     const l = d.data();
                     const dt = new Date(l.createdAt).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
-                    html += `<div class="log-row">[${dt}] <b>${l.fromName}</b> (${l.fromRole}) ➔ <b>${l.toName}</b> (ID:${l.toId}): <b>+${l.amount} ${l.type}</b></div>`;
+                    html += `<div class="log-row">[${dt}] <b>${esc(l.fromName)}</b> (${esc(l.fromRole)}) ➔ <b>${esc(l.toName)}</b> (ID:${esc(l.toId)}): <b>+${l.amount} ${l.type}</b></div>`;
                 });
                 box.innerHTML = html;
             });
@@ -694,7 +718,7 @@
             };
 
             box.innerHTML = `
-                <div class="found-badge">👤 <b>${u.username}</b> (ID: ${u.customId || u.id})</div>
+                <div class="found-badge">👤 <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})</div>
                 <div class="g-3">
                     ${STAT_CONFIGS.map(renderCard).join("")}
                 </div>
@@ -831,8 +855,8 @@
                     if (p && p.uid) {
                         html += `
                             <div class="seat-row">
-                                <span><b>#${Number(idx) + 1}</b> ${p.ad}</span>
-                                <button class="btn c-red" style="padding:6px 10px;" onclick="kickFromTable('${masa}', '${idx}', '${p.uid}', '${p.ad.replace(/'/g, "")}')">Masadan At</button>
+                                <span><b>#${Number(idx) + 1}</b> ${esc(p.ad)}</span>
+                                <button class="btn c-red" style="padding:6px 10px;" onclick="kickFromTable('${masa}', '${idx}', '${p.uid}', '${esc(String(p.ad || "").replace(/['\\]/g, ""))}')">Masadan At</button>
                             </div>
                         `;
                     }
