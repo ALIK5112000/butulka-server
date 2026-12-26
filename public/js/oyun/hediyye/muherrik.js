@@ -14,7 +14,7 @@ import {
   ref, set, remove, onValue, onDisconnect, runTransaction as rtTransaction, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 import {
-  doc, getDoc, runTransaction as fsTransaction, increment, collection, query, where, getDocs
+  doc, getDoc, onSnapshot, runTransaction as fsTransaction, increment, collection, query, where, getDocs
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 /* ==================== SABİTLƏR ==================== */
@@ -460,7 +460,7 @@ async function urekQrupGonder(gUid, list) {
       if (sFerq !== 0) tx.update(sRef, { hearts: increment(sFerq) });
     });
 
-    if (list.some((e) => !e.ok)) toast('Kifayət qədər ürəyiniz yoxdur');
+    if (list.some((e) => !e.ok)) toast(BONUS_YOXDUR);
     list.forEach((e) => e.resolve(!!e.ok));
   } catch (err) {
     toast('Göndərilmədi: ' + ((err && (err.code || err.message)) || 'xəta'));
@@ -987,7 +987,7 @@ const SekilUstu = (() => {
   // Hələ təzə olan yığınlar videodakı kimi birlikdə qalır.
   function kohneQaliqlariSoldur(uid, yeniTip) {
     document.querySelectorAll(`[data-yapisan-uid="${uid}"]`).forEach((el) => {
-      if (el.dataset.hediyyeId === yeniTip || el.__ucur || !el.__vaxtiBitib) return;
+      if (el.__ucur || !el.__vaxtiBitib) return;
       tekSoldur(el, 3.0);
     });
   }
@@ -996,7 +996,8 @@ const SekilUstu = (() => {
   // Ən axırıncı atılan oyunçunun üstündə qalır, yenisi gələndə (vaxtı bitibsə) o da solur.
   function solmaPlanla(uid, tip, el) {
     const s = String(uid);
-    const eyniler = () => [...document.querySelectorAll(`[data-yapisan-uid="${s}"][data-hediyye-id="${tip}"]`)];
+    // növündən asılı olmayaraq: oyunçunun şəklindəki bütün qonmuş və uçan hədiyyələr
+    const eyniler = () => [...document.querySelectorAll(`[data-yapisan-uid="${s}"]`)];
 
     eyniler().forEach((k) => {
       if (k !== el && k.__vaxtiBitib && (k.__no || 0) < (el.__no || 0)) tekSoldur(k, SOLMA_SN);
@@ -1082,6 +1083,7 @@ const SekilUstu = (() => {
       sekilOlcu(qonmusSrc, (mQon) => {
 
         const qon = (solurmu, ehtiyatRect, cehd = 0) => {
+          if (opts.legv && opts.legv.edildi) return;
           const hEl = avatarTap(alanUid);
           const r = (hEl && gorunur(hEl)) ? hEl.getBoundingClientRect() : ehtiyatRect;
           if (!r) {
@@ -1127,6 +1129,7 @@ const SekilUstu = (() => {
           const olcu = pozisyon(r, qonX, qonY);
           if (herHansiPencereAciqdirmi()) yer.style.visibility = 'hidden';
           document.body.appendChild(yer);
+          if (opts.legv) opts.legv.els.push(yer);
 
           if (iyneEffekti) {
             iyneleriSanc(yer, olcu.w, olcu.h, !!opts.oturmus);
@@ -1162,6 +1165,7 @@ const SekilUstu = (() => {
         }
         if (herHansiPencereAciqdirmi()) ucan.style.visibility = 'hidden';
         document.body.appendChild(ucan);
+        if (opts.legv) opts.legv.els.push(ucan);
 
         if (!opts.sessiz) {
           const sesAt  = tip === 'opus' ? 480 : (tip === 'firlanan' ? 280 : 0);
@@ -1633,6 +1637,7 @@ function tekZonaGonder(zona, cfg, gonderenUid, alanUid, lokal, dayandir) {
   }).catch(() => {});
 
   urekEmeliyyat(gonderenUid, alanUid, cfg.qiymet || 0, cfg.urekBonus || 0).then((ok) => {
+    rezervBurax(cfg.qiymet || 0, ok);
     if (ok) {
       // Ürək uğurla tutuldu: klipi qoşan oyunçuya 1 musiqi xalı
       musiqiHediyyeXali(alanUid, gonderenUid);
@@ -1657,40 +1662,75 @@ function ardicilAt(acar, fn) {
 }
 
 function sekilUstuGonder(cfg, gonderenUid, alanUid, lokal) {
+  const legv = { edildi: false, els: [] };
   const at = () => {
     const paketId = yeniPaketId('s_');
     gorulduYaz(`${alanUid}_${cfg.id}_${paketId}`, cfg.id, alanUid);
-    const p = SekilUstu.oynat(cfg, gonderenUid, alanUid) || {};
+    const p = SekilUstu.oynat(cfg, gonderenUid, alanUid, { legv }) || {};
     return { paketId, p };
   };
 
   // Yalnız lokal göstərmə: ödəniş yoxdur
   if (lokal) { at(); return; }
 
-  // Əvvəlcə ürək çıxılır, yalnız uğurlu olsa hədiyyə atılır
-  urekEmeliyyat(gonderenUid, alanUid, cfg.qiymet || 0, cfg.urekBonus || 0).then((ok) => {
-    if (!ok) return;
-    ardicilAt(`${gonderenUid}_${alanUid}_${cfg.id}`, () => {
+  ardicilAt(`${gonderenUid}_${alanUid}_${cfg.id}`, () => {
+    // Əvvəlcə göstərilir, ürək arxa planda çıxılır
     const { paketId, p } = at();
-
-    set(ref(rtdb, `${YAPISAN_YOL}/${alanUid}/${cfg.id}/${paketId}`), {
+    const dugumRef = ref(rtdb, `${YAPISAN_YOL}/${alanUid}/${cfg.id}/${paketId}`);
+    set(dugumRef, {
       id: paketId, kimden: gonderenUid || '',
       sekil: p.sekil || 0, rx: p.rx, ry: p.ry, aci: p.aci,
       vaxt: serverTimestamp()
     }).catch(() => {});
 
-    // Klipi qoşan oyunçuya 1 musiqi xalı
-    musiqiHediyyeXali(alanUid, gonderenUid);
-    chatHediyyeYaz(cfg, gonderenUid, alanUid, p.sekil || 0);
+    urekEmeliyyat(gonderenUid, alanUid, cfg.qiymet || 0, cfg.urekBonus || 0).then((ok) => {
+      rezervBurax(cfg.qiymet || 0, ok);
+      if (!ok) {
+        legv.edildi = true;
+        legv.els.forEach((el) => el.remove());
+        remove(dugumRef).catch(() => {});
+        return;
+      }
+      // Klipi qoşan oyunçuya 1 musiqi xalı
+      musiqiHediyyeXali(alanUid, gonderenUid);
+      chatHediyyeYaz(cfg, gonderenUid, alanUid, p.sekil || 0);
 
-    if (cfg.tip === 'opus') {
-      setTimeout(() => {
-        if (!document.querySelector(`.yer.dolu[data-uid="${uidSec(alanUid)}"]`)) return;
-        rtTransaction(ref(rtdb, `${OPUS_YOL}/${alanUid}`), (v) => (Number(v) || 0) + 1, { applyLocally: false }).catch(() => {});
-      }, OPUS_SAYGAC_MS);
-    }
+      if (cfg.tip === 'opus') {
+        setTimeout(() => {
+          if (!document.querySelector(`.yer.dolu[data-uid="${uidSec(alanUid)}"]`)) return;
+          rtTransaction(ref(rtdb, `${OPUS_YOL}/${alanUid}`), (v) => (Number(v) || 0) + 1, { applyLocally: false }).catch(() => {});
+        }, OPUS_SAYGAC_MS);
+      }
     });
   });
+}
+
+/* ---- Balans atışdan ƏVVƏL yoxlanılır: çatmırsa heç nə görünmür və getmir ---- */
+const BONUS_YOXDUR = 'Kifayət qədər bonus yoxdur';
+let balans = null;   // bazadakı ürək
+let rezerv = 0;      // atılıb, ödənişi hələ təsdiqlənməyib
+let balansRef = null;
+const balansHazir = (async () => {
+  const me = menimUid();
+  if (!me) return;
+  balansRef = await userDocTap(me);
+  await new Promise((hazir) => {
+    onSnapshot(balansRef, (sn) => { balans = Number((sn.data() || {}).hearts) || 0; hazir(); }, hazir);
+  });
+})().catch((e) => console.error('balans:', e));
+
+function urekCatir(mebleg) {
+  if (balans === null || balans - rezerv >= mebleg) return true;
+  toast(BONUS_YOXDUR);
+  return false;
+}
+window.HediyyeUrekCatir = urekCatir;
+
+async function rezervBurax(mebleg, odendi) {
+  if (odendi && balansRef) {
+    try { balans = Number((await getDoc(balansRef)).data().hearts) || 0; } catch (e) {}
+  }
+  rezerv = Math.max(0, rezerv - mebleg);
 }
 
 function gonder(cfg, hedefOyuncu, opts = {}) {
@@ -1704,8 +1744,13 @@ function gonder(cfg, hedefOyuncu, opts = {}) {
   const zona = TEK_ZONALAR[cfg.zona];
   let dayandi = false;
 
+  const qiymet = lokal ? 0 : (cfg.qiymet || 0);
+  if (qiymet && balans === null) return balansHazir.then(() => (balans === null ? undefined : gonder(cfg, hedefOyuncu, opts)));
+  if (!urekCatir(qiymet * say)) return Promise.resolve();
+
   const isheSal = () => {
     if (dayandi) return;
+    rezerv += qiymet;
     if (zona) tekZonaGonder(zona, cfg, gonderenUid, alanUid, lokal, () => { dayandi = true; });
     else sekilUstuGonder(cfg, gonderenUid, alanUid, lokal);
   };
