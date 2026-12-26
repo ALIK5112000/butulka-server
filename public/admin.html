@@ -375,6 +375,40 @@
                 </div>
             </div>
 
+            <!-- MODERATORLAR (kodu: js/core/admin-moderator.js) -->
+            <div class="acc-item" data-roles="admin" data-page="moderator" data-group="MODERASİYA" data-icon="👮" data-title="Moderatorlar">
+                <h2 class="page-head">👮 Moderatorlar</h2>
+                <div class="acc-body">
+                    <p class="hint">Moderator təyin et və ya geri al. «İşləri» düyməsi onun gördüyü işləri və cəzalandırdığı oyunçuları göstərir.</p>
+                    <input type="text" id="modInp" class="inp" placeholder="Oyunçunun ID-si və ya adı...">
+                    <div class="g-3" style="margin-bottom:10px;">
+                        <button class="btn c-yellow" id="modEt">Moderator et</button>
+                        <button class="btn c-red" id="modAdminka">Adminka et</button>
+                        <button class="btn c-gray" id="modAl">Geri al</button>
+                    </div>
+                    <div id="modSay" class="found-badge">Yüklənir...</div>
+                    <div id="modSiyahi"></div>
+                </div>
+            </div>
+
+            <!-- ROL LENTİ (kodu: js/core/admin-rollent.js) -->
+            <div class="acc-item" data-roles="admin" data-page="rollent" data-group="MODERASİYA" data-icon="👑" data-title="Rol lenti">
+                <h2 class="page-head">👑 Rol lenti</h2>
+                <div class="acc-body">
+                    <p class="hint">Masada admin, adminka və mod şəklinin üstündə görünən lent. Rolu seç, yazını və stili dəyiş, yadda saxla.</p>
+                    <div id="rlRollar" class="g-3" style="margin-bottom:8px;">
+                        <button class="btn c-gray" data-rol="admin">Admin</button>
+                        <button class="btn c-gray" data-rol="adminka">Adminka</button>
+                        <button class="btn c-gray" data-rol="mod">Mod</button>
+                    </div>
+                    <input type="text" id="rlYazi" class="inp" maxlength="12" placeholder="Lentdəki yazı...">
+                    <div id="rlStiller" class="g-2" style="margin-bottom:10px;"></div>
+                    <div class="hint">Önizləmə:</div>
+                    <div id="rlPrev" style="font-size:0;margin:8px 0 14px;zoom:2;"></div>
+                    <button class="btn c-green w-100" id="rlSaxla">💾 Yadda saxla</button>
+                </div>
+            </div>
+
             <!-- 10. BAŞ ADMİN LOGİN VƏ PAROLUNU DƏYİŞ -->
             <div class="acc-item" data-roles="admin" data-page="password" data-group="SİSTEM" data-icon="🔐" data-title="Admin parolu">
                 <h2 class="page-head">🔐 Admin parolu</h2>
@@ -594,6 +628,7 @@
                 renderRuhModlar();
                 renderBan();
                 renderOnline();
+                window.dispatchEvent(new CustomEvent("oyuncular", { detail: allUsers }));
             });
 
             if (myRole === "admin" || myRole === "adminka") listenAdminMessages();
@@ -805,6 +840,8 @@
                     if (!confirm(`${u.username}: ${saat ? saat / 24 + " gün" : "daimi"} ban edilsin?`)) return;
                     await updateDoc(sened, { banned: !saat, blockedUntil: bitir, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb } });
                 }
+                const adlar = { sus: "susdurdu", sesac: "səsini açdı", kick: "masadan atdı", banac: "banı açdı" };
+                window.modQeyd?.(adlar[is] || "ban etdi", u);
                 alert("✅ Hazırdır");
             } catch (e) { alert("Xəta: " + e.message); }
         };
@@ -1044,6 +1081,7 @@
             if (!u) return alert("Oyunçu tapılmadı!");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
             await updateDoc(doc(fsdb, "users", u.docId), status ? { banned: true } : { banned: false, blockedUntil: 0 });
+            window.modQeyd?.(status ? "daimi ban etdi" : "banı açdı", u);
             alert(status ? `🚫 ${u.username} ban olundu!` : `✅ ${u.username} banı açıldı!`);
         };
 
@@ -1052,6 +1090,7 @@
             if (!u) return alert("Oyunçu tapılmadı!");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
             await updateDoc(doc(fsdb, "users", u.docId), { blockedUntil: Date.now() + days * 86400000 });
+            window.modQeyd?.(days + " günlük ban etdi", u);
             alert(`🚫 ${u.username} ${days} günlük ban olundu!`);
         };
 
@@ -1062,6 +1101,7 @@
             await updateDoc(doc(fsdb, "users", u.docId), {
                 mutedUntil: days > 0 ? Date.now() + ms : 0
             });
+            window.modQeyd?.(days > 0 ? (days < 1 ? days * 24 + " saatlıq" : days + " günlük") + " susdurdu" : "səsini açdı", u);
             alert(days > 0 ? `🔇 ${u.username} ${days < 1 ? days * 24 + " saatlıq" : days + " günlük"} çatda susduruldu!` : `🔊 ${u.username} çat səsi açıldı!`);
         };
 
@@ -1089,6 +1129,7 @@
                     role: newRole,
                     isAdmin: false
                 });
+                window.modQeyd?.("rütbə dəyişdi (" + newRole + ")", u);
                 const names = {
                     adminka: "Adminka (Qırmızı)",
                     mod: "Mod (Sarı)",
@@ -1368,5 +1409,7 @@
         init();
     </script>
     <script type="module" src="js/core/admin-elan.js?v=1"></script>
+    <script type="module" src="js/core/admin-moderator.js?v=1"></script>
+    <script type="module" src="js/core/admin-rollent.js?v=1"></script>
 </body>
 </html>
