@@ -62,7 +62,7 @@ SAHELER.forEach(([k, min]) => {
     onSnapshot(q, snap => {
       const ids = [];
       snap.forEach(dd => {
-        if (ids.length < TOP_HEDD && !donmusMu(dd.data() || {}, k)) ids.push(dd.id);
+        if (ids.length < TOP_HEDD && !dd.data().reytinqGizli && !donmusMu(dd.data(), k)) ids.push(dd.id);
       });
       siyahi[k] = ids;
       hesabla();
