@@ -92,7 +92,7 @@ el("modSiyahi").addEventListener("click", async (ev) => {
     const ban = b.dataset.ac === "ban";
     if (!confirm(`${u.username}: ${ban ? "ban" : "susdurma"} götürülsün?`)) return;
     try {
-        await updateDoc(doc(fsdb, "users", u.docId), ban ? { banned: false, blockedUntil: 0 } : { mutedUntil: 0 });
+        await updateDoc(doc(fsdb, "users", u.docId), ban ? { banned: false, blockedUntil: 0, banQeyd: null } : { mutedUntil: 0 });
         window.modQeyd(ban ? "banı açdı" : "səsini açdı", u);
     } catch (e) { alert("❌ Xəta: " + e.message); }
 });
