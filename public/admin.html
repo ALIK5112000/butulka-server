@@ -206,7 +206,7 @@
         <div class="wrap" id="mainWrap">
 
             <!-- MOD PANELİ (kodu: js/core/admin-mod.js və satis-paneli.js) -->
-            <div class="acc-item" id="modsusSehife" data-roles="mod" data-page="modsus" data-group="MODERASİYA" data-icon="🔇" data-title="Susdur / aç">
+            <div class="acc-item" id="modsusSehife" data-roles="mod,adminka" data-page="modsus" data-group="MODERASİYA" data-icon="🔇" data-title="Susdur / aç">
                 <h2 class="page-head">🔇 Susdur / aç</h2>
                 <input type="text" id="modsusAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si">
                 <div id="modsusNetice"></div>
@@ -214,7 +214,7 @@
                 <div id="modsusList"></div>
             </div>
 
-            <div class="acc-item" id="modbanSehife" data-roles="mod" data-page="modban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban et / aç">
+            <div class="acc-item" id="modbanSehife" data-roles="mod,adminka" data-page="modban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban et / aç">
                 <h2 class="page-head">🚫 Ban et / aç</h2>
                 <input type="text" id="modbanAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si">
                 <div id="modbanNetice"></div>
@@ -227,7 +227,7 @@
             </div>
 
             <!-- 1. OYUNÇULAR -->
-            <div class="acc-item" data-roles="admin,adminka" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
+            <div class="acc-item" data-roles="admin" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
                 <h2 class="page-head">👥 Oyunçular</h2>
 
                 <div id="plCard" style="display:none;">
@@ -308,6 +308,18 @@
                 </div>
             </div>
 
+            <!-- SUSDUR / MASADAN ÇIXAR -->
+            <div class="acc-item" data-roles="admin" data-page="susdur" data-group="MODERASİYA" data-icon="🔇" data-title="Susdur / masadan çıxar">
+                <h2 class="page-head">🔇 Susdur / masadan çıxar</h2>
+                <div class="acc-body">
+                    <input type="text" id="susAxtar" class="inp" placeholder="Oyunçunun adını və ya ID-sini yazın" oninput="renderSus()">
+                    <div id="susNetice"></div>
+                    <div id="susKart"></div>
+                    <h3 id="susSay">Susdurulan oyunçular</h3>
+                    <div id="susList"></div>
+                </div>
+            </div>
+
             <!-- HƏDİYYƏ QİYMƏTLƏRİ -->
             <div class="acc-item" data-roles="admin" data-page="qiymet" data-group="İQTİSADİYYAT" data-icon="🏷️" data-title="Hədiyyə qiymətləri">
                 <h2 class="page-head">🏷️ Hədiyyə qiymətləri</h2>
@@ -344,7 +356,7 @@
             </div>
 
             <!-- 6. GÖRÜNMƏZ (GHOST) REJİM -->
-            <div class="acc-item" data-roles="admin,adminka" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
+            <div class="acc-item" data-roles="admin" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
                 <h2 class="page-head">👻 Görünməz rejim</h2>
                 <div class="acc-body">
                     <p class="hint">Masa nömrəsini yaz və gizli gir — masada yer tutmayacaqsan, yalnız baxacaqsan. Çata yazsan və ya hədiyyə atsan, görünəcəksən.</p>
@@ -586,7 +598,7 @@
             </div>
 
             <!-- 11. OYUNÇU MESAJLARI -->
-            <div class="acc-item" data-roles="admin,adminka" data-page="messages" data-group="OYUNÇULAR" data-icon="💬" data-title="Oyunçu mesajları">
+            <div class="acc-item" data-roles="admin" data-page="messages" data-group="OYUNÇULAR" data-icon="💬" data-title="Oyunçu mesajları">
                 <h2 class="page-head">💬 Oyunçu mesajları</h2>
                 <div class="acc-body">
                     <div id="msgList"></div>
@@ -798,7 +810,7 @@
                 window.dispatchEvent(new CustomEvent("oyuncular", { detail: allUsers }));
             });
 
-            if (myRole === "admin" || myRole === "adminka") listenAdminMessages();
+            if (myRole === "admin") listenAdminMessages();
             if (myRole === "admin") { listenQiymet(); listenOnline(); }
         }
 
@@ -1068,12 +1080,10 @@
             const sira = (x) => `<div style="display:flex;gap:6px;margin:6px 0;">${x}</div>`;
             kart.innerHTML = `<div style="background:#f9f7f3;color:#172033;border-radius:16px;padding:16px;margin:10px 0;">
                 <b>👤 ${esc(u.username)} · ID ${shownId(u)}</b>
-                <div style="font-size:13px;margin-top:4px;">${isBanned(u) ? banHali(u) : "Ban yoxdur"}${isMuted(u) ? " · Susdurulub: " + kalan(u.mutedUntil) : ""}</div>
+                <div style="font-size:13px;margin-top:4px;">${isBanned(u) ? banHali(u) : "Ban yoxdur"}</div>
                 <input type="text" id="banSebeb" class="inp" maxlength="100" placeholder="✏️ Səbəb yazın..." style="margin-top:10px;">
-                <b>🔇 Susdur</b>${sira(d("sus", 3, "3 saat") + d("sus", 24, "1 gün") + d("sus", 168, "7 gün") + d("sesac", 0, "🔊 Səsi aç", "c-green"))}
                 <b>🚫 Ban</b>${sira(d("ban", 24, "1 gün") + d("ban", 168, "7 gün") + d("ban", 0, "Daimi", "c-red"))}
                 ${sira(d("banac", 0, "🔓 Banı aç", "c-green"))}
-                ${sira(d("kick", 0, "🚪 Masadan çıxar"))}
                 ${sira(d("bagla", 0, "✕ Bağla"))}
             </div>`;
             document.getElementById("banSebeb").value = sebeb;
@@ -1093,6 +1103,61 @@
                 return setir(u, alt, `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="banSec(this.dataset.uid);banEmel('banac',0)">Banı aç</button>`);
             }).join("") || '<div class="hint">Banlı oyunçu yoxdur.</div>';
             banKartCiz();
+            renderSus();
+        };
+
+        // SUSDUR / MASADAN ÇIXAR
+        let susUid = null;
+        const susHali = (u) => "Susdurulub: " + kalan(u.mutedUntil) + " qalıb";
+
+        function susKartCiz() {
+            const u = allUsers.find(x => x.docId === susUid);
+            const kart = document.getElementById("susKart");
+            if (!u) { kart.innerHTML = ""; return; }
+            const d = (is, saat, ad, reng = "c-gray") => `<button class="btn ${reng}" style="flex:1;" onclick="susEmel('${is}',${saat})">${ad}</button>`;
+            const sira = (x) => `<div style="display:flex;gap:6px;margin:6px 0;">${x}</div>`;
+            kart.innerHTML = `<div style="background:#f9f7f3;color:#172033;border-radius:16px;padding:16px;margin:10px 0;">
+                <b>👤 ${esc(u.username)} · ID ${shownId(u)}</b>
+                <div style="font-size:13px;margin:4px 0 10px;">${isMuted(u) ? susHali(u) : "Susdurulmayıb"}</div>
+                <b>🔇 Çatda susdur</b>${sira(d("sus", 3, "3 saat") + d("sus", 24, "1 gün") + d("sus", 168, "7 gün"))}
+                ${sira(d("sesac", 0, "🔊 Səsi aç", "c-green"))}
+                ${sira(d("kick", 0, "🚪 Masadan çıxar", "c-red"))}
+                ${sira(d("bagla", 0, "✕ Bağla"))}
+            </div>`;
+        }
+
+        window.renderSus = function() {
+            const q = document.getElementById("susAxtar").value.trim().toLowerCase();
+            const setir = (u, alt, dugme) => `<div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}<div class="hint" style="margin:0;">${alt}</div></span>${dugme}</div>`;
+            const tapilan = q ? allUsers.filter(u => [u.username, u.id, u.customId].some(v => String(v ?? "").toLowerCase().includes(q))).slice(0, 20) : [];
+            document.getElementById("susNetice").innerHTML = tapilan.map(u => setir(u, isMuted(u) ? susHali(u) : "",
+                `<button class="btn c-gray" data-uid="${esc(u.docId)}" onclick="susSec(this.dataset.uid)">Seç</button>`)).join("")
+                || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
+            const susanlar = allUsers.filter(isMuted);
+            document.getElementById("susSay").textContent = `Susdurulan oyunçular (${susanlar.length})`;
+            document.getElementById("susList").innerHTML = susanlar.map(u => setir(u, susHali(u),
+                `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="susSec(this.dataset.uid);susEmel('sesac',0)">Səsi aç</button>`)).join("")
+                || '<div class="hint">Susdurulan oyunçu yoxdur.</div>';
+            susKartCiz();
+        };
+
+        window.susSec = function(uid) { susUid = uid; susKartCiz(); };
+
+        window.susEmel = async function(is, saat) {
+            if (is === "bagla") { susUid = null; return susKartCiz(); }
+            const u = allUsers.find(x => x.docId === susUid);
+            if (myRole !== "admin" || !u) return;
+            if (qorunur(u)) return alert("Bu hesaba toxunmaq olmaz.");
+            try {
+                if (is === "kick") {
+                    if (!confirm(`${u.username}: masadan çıxarılsın?`)) return;
+                    await set(ref(rtdb, `sistem/kick/${u.docId}`), Date.now());
+                } else {
+                    await updateDoc(doc(fsdb, "users", u.docId), { mutedUntil: is === "sus" ? Date.now() + saat * 3600000 : 0 });
+                }
+                window.modQeyd?.({ sus: "susdurdu", sesac: "səsini açdı", kick: "masadan atdı" }[is], u);
+                alert("✅ Hazırdır");
+            } catch (e) { alert("Xəta: " + e.message); }
         };
 
         window.banSec = function(uid) {
@@ -1111,17 +1176,14 @@
             const bitir = saat ? Date.now() + saat * 3600000 : 0;
             const sened = doc(fsdb, "users", u.docId);
             try {
-                if (is === "sus") await updateDoc(sened, { mutedUntil: bitir });
-                else if (is === "sesac") await updateDoc(sened, { mutedUntil: 0 });
-                else if (is === "kick") await set(ref(rtdb, `sistem/kick/${u.docId}`), Date.now());
-                else if (is === "banac") {
+                if (is === "banac") {
                     if (!confirm(`${u.username}: ban açılsın?`)) return;
                     await updateDoc(sened, { banned: false, blockedUntil: 0, banQeyd: null, silinib: null });
                 } else {
                     if (!confirm(`${u.username}: ${saat ? saat / 24 + " gün" : "daimi"} ban edilsin?`)) return;
                     await updateDoc(sened, { banned: !saat, blockedUntil: bitir, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb } });
                 }
-                const adlar = { sus: "susdurdu", sesac: "səsini açdı", kick: "masadan atdı", banac: "banı açdı" };
+                const adlar = { banac: "banı açdı" };
                 window.modQeyd?.(adlar[is] || "ban etdi", u);
                 alert("✅ Hazırdır");
             } catch (e) { alert("Xəta: " + e.message); }
@@ -1898,7 +1960,7 @@
     <script type="module" src="js/core/admin-masalar.js?v=1"></script>
     <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
     <script type="module" src="js/core/admin-satis.js?v=2"></script>
-    <script type="module" src="js/core/admin-mod.js?v=1"></script>
+    <script type="module" src="js/core/admin-mod.js?v=2"></script>
     <script type="module" src="js/core/satis-paneli.js?v=2"></script>
 </body>
 </html>
