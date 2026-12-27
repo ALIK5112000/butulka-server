@@ -256,8 +256,13 @@
             <div class="acc-item" data-roles="admin" data-page="logs" data-group="İQTİSADİYYAT" data-icon="📜" data-title="Əməliyyat tarixçəsi">
                 <h2 class="page-head">📜 Əməliyyat tarixçəsi</h2>
                 <div class="sub-box" id="transferLogsBox" style="display:none; margin-bottom:0;">
-                        <div class="sub-title">📜 Kim Kimə Nə Qədər Göndərib (Canlı Nəzarət)</div>
-                        <div id="logsContainer" style="max-height:65vh; overflow-y:auto;">Yüklənir...</div>
+                        <select id="logGun" class="inp" onchange="listenLogs()">
+                            <option value="1">Bu gün</option>
+                            <option value="7">Son 7 gün</option>
+                            <option value="30">Son 30 gün</option>
+                            <option value="0">Bütün vaxt</option>
+                        </select>
+                        <div id="logsContainer">Yüklənir...</div>
                     </div>
             </div>
 
@@ -393,6 +398,18 @@
                 </div>
             </div>
 
+            <!-- ID DƏYİŞ -->
+            <div class="acc-item" data-roles="admin" data-page="iddeyis" data-group="MODERASİYA" data-icon="🆔" data-title="ID dəyiş">
+                <h2 class="page-head">🆔 ID dəyiş</h2>
+                <div class="acc-body">
+                    <input type="text" id="idpKohne" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="idAxtar()">
+                    <div id="idpNetice"></div>
+                    <div id="idpSecilen" class="hint">Oyunçu seçilməyib.</div>
+                    <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
+                    <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">Dəyiş</button>
+                </div>
+            </div>
+
             <!-- HƏDİYYƏ GİZLƏTMƏ -->
             <div class="acc-item" data-roles="admin" data-page="hgizli" data-group="İQTİSADİYYAT" data-icon="🙈" data-title="Hədiyyə gizlətmə">
                 <h2 class="page-head">🙈 Hədiyyə gizlətmə</h2>
@@ -408,54 +425,39 @@
                 <div class="acc-body"><div id="statBox">Yüklənir...</div></div>
             </div>
 
-            <!-- SATICI HESABATI -->
-            <div class="acc-item" data-roles="admin" data-page="satici" data-group="İQTİSADİYYAT" data-icon="🧾" data-title="Satıcı hesabatı">
-                <h2 class="page-head">🧾 Satıcı hesabatı</h2>
+            <!-- AD VƏ ŞƏKİL TƏMİZLƏMƏ -->
+            <div class="acc-item" data-roles="admin" data-page="temizle" data-group="MODERASİYA" data-icon="🧹" data-title="Ad və şəkil təmizləmə">
+                <h2 class="page-head">🧹 Ad və şəkil təmizləmə</h2>
                 <div class="acc-body">
-                    <select id="shGun" class="inp">
-                        <option value="1">Bu gün</option>
-                        <option value="7">Son 7 gün</option>
-                        <option value="30">Son 30 gün</option>
-                        <option value="0">Bütün vaxt</option>
-                    </select>
-                    <button type="button" class="btn c-blue w-100" onclick="saticiHesabati()">Hesabatı göstər</button>
-                    <div id="shNetice"></div>
-                </div>
-            </div>
-
-            <!-- ADMİN JURNALI -->
-            <div class="acc-item" data-roles="admin" data-page="jurnal" data-group="MODERASİYA" data-icon="📒" data-title="Admin jurnalı">
-                <h2 class="page-head">📒 Admin jurnalı</h2>
-                <div class="acc-body">
-                    <p class="hint">Son 100 əməliyyat, ən yenisi yuxarıda.</p>
-                    <button type="button" class="btn c-blue w-100" onclick="jurnalYukle()">Jurnalı göstər / yenilə</button>
-                    <div id="jrList"></div>
-                </div>
-            </div>
-
-            <!-- OYUNÇU ƏMƏLİYYATLARI -->
-            <div class="acc-item" data-roles="admin" data-page="emeliyyat" data-group="OYUNÇULAR" data-icon="🛠️" data-title="Oyunçu əməliyyatları">
-                <h2 class="page-head">🛠️ Oyunçu əməliyyatları</h2>
-                <div class="acc-body">
-                    <input type="text" id="opAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="opTap()">
-                    <div id="opNetice"></div>
-                    <div id="opKart" class="hint">Oyunçu seçilməyib.</div>
-
-                    <h3>🆔 ID dəyiş</h3>
-                    <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
-                    <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">ID-ni dəyiş</button>
-
-                    <h3>🧹 Ad və şəkil</h3>
+                    <input type="text" id="tmAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="tmTap()">
+                    <div id="tmNetice"></div>
+                    <div id="tmSecilen" class="hint">Oyunçu seçilməyib.</div>
                     <input type="text" id="tmAd" class="inp" maxlength="20" placeholder="Yeni ad">
                     <button type="button" class="btn c-blue w-100" onclick="tmAdDeyis()">Adı dəyiş</button>
                     <button type="button" class="btn c-red w-100" style="margin-top:7px;" onclick="tmSekilSil()">Profil şəklini sil</button>
+                </div>
+            </div>
 
-                    <h3>➖ Balansdan çıxmaq</h3>
+            <!-- BALANSDAN ÇIXMAQ -->
+            <div class="acc-item" data-roles="admin" data-page="cixmaq" data-group="İQTİSADİYYAT" data-icon="➖" data-title="Balansdan çıxmaq">
+                <h2 class="page-head">➖ Balansdan çıxmaq</h2>
+                <div class="acc-body">
+                    <input type="text" id="bcAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="bcTap()">
+                    <div id="bcNetice"></div>
+                    <div id="bcSecilen" class="hint">Oyunçu seçilməyib.</div>
                     <select id="bcNov" class="inp"><option value="jetons">🪙 Jeton</option><option value="hearts">❤️ Ürək</option></select>
                     <input type="number" id="bcMiqdar" class="inp" min="1" placeholder="Çıxılacaq miqdar">
                     <button type="button" class="btn c-red w-100" onclick="bcCix()">Balansdan çıx</button>
+                </div>
+            </div>
 
-                    <h3>⚠️ Xəbərdarlıq</h3>
+            <!-- XƏBƏRDARLIQ -->
+            <div class="acc-item" data-roles="admin" data-page="xeberdarliq" data-group="MODERASİYA" data-icon="⚠️" data-title="Xəbərdarlıq">
+                <h2 class="page-head">⚠️ Oyunçuya xəbərdarlıq</h2>
+                <div class="acc-body">
+                    <input type="text" id="xbAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="xbTap()">
+                    <div id="xbNetice"></div>
+                    <div id="xbSecilen" class="hint">Oyunçu seçilməyib.</div>
                     <input type="text" id="xbMetn" class="inp" maxlength="300" placeholder="Xəbərdarlıq mətni">
                     <button type="button" class="btn c-yellow w-100" onclick="xbGonder()">Xəbərdarlıq göndər</button>
                 </div>
@@ -789,30 +791,28 @@
             alert(`✅ ${u.username} hesabına ${amount} ${label} göndərildi!`);
         };
 
-        // SATICI HESABATI: transfer_logs qeydləri göndərənə görə toplanır
-        window.saticiHesabati = async function() {
-            const box = document.getElementById("shNetice");
-            const gun = Number(document.getElementById("shGun").value);
-            const baslangic = gun ? new Date().setHours(0, 0, 0, 0) - (gun - 1) * 86400000 : 0;
-            box.textContent = "Yüklənir...";
-            try {
-                const snap = await getDocs(query(collection(fsdb, "transfer_logs"), where("createdAt", ">=", baslangic)));
-                const cem = {};
-                snap.forEach(d => {
-                    const l = d.data();
-                    if (l.fromRole === "admin") return;
-                    const s = cem[l.fromName] || (cem[l.fromName] = { say: 0, novler: {} });
-                    s.say++;
-                    s.novler[l.type] = (s.novler[l.type] || 0) + (Number(l.amount) || 0);
-                });
-                box.innerHTML = Object.entries(cem).sort((x, y) => y[1].say - x[1].say).map(([ad, s]) => `
-                    <div class="seat-row"><span><b>${esc(ad)}</b><div class="hint" style="margin:0;">${s.say} göndəriş</div></span>
-                    <span style="text-align:right;">${Object.entries(s.novler).map(([n, m]) => `${esc(n)}: <b>${m.toLocaleString("az-AZ")}</b>`).join("<br>")}</span></div>`).join("")
-                    || '<div class="hint">Bu müddətdə satıcı göndərişi yoxdur.</div>';
-            } catch (e) { box.textContent = "❌ Xəta: " + e.message; }
-        };
-
         // BALANSDAN ÇIXMAQ
+        let bcSecim = null;
+        const bcYaz = (u) => {
+            document.getElementById("bcSecilen").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br>🪙 ${Number(u.jetons) || 0} • ❤️ ${Number(u.hearts) || 0}`;
+        };
+        window.bcTap = function() {
+            const q = document.getElementById("bcAxtar").value.trim().toLowerCase();
+            const box = document.getElementById("bcNetice");
+            bcSecim = null;
+            document.getElementById("bcSecilen").textContent = "Oyunçu seçilməyib.";
+            box.replaceChildren();
+            if (!q) return;
+            allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15).forEach(u => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn c-blue w-100";
+                b.style.marginBottom = "6px";
+                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
+                b.onclick = () => { bcSecim = u.docId; box.replaceChildren(); bcYaz(u); };
+                box.appendChild(b);
+            });
+        };
         window.bcCix = async function() {
             if (myRole !== "admin") return;
             const u = allUsers.find(x => x.docId === bcSecim);
@@ -847,6 +847,28 @@
         };
 
         // XƏBƏRDARLIQ
+        let xbSecim = null;
+        window.xbTap = function() {
+            const q = document.getElementById("xbAxtar").value.trim().toLowerCase();
+            const box = document.getElementById("xbNetice");
+            xbSecim = null;
+            document.getElementById("xbSecilen").textContent = "Oyunçu seçilməyib.";
+            box.replaceChildren();
+            if (!q) return;
+            allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15).forEach(u => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn c-blue w-100";
+                b.style.marginBottom = "6px";
+                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
+                b.onclick = () => {
+                    xbSecim = u.docId;
+                    box.replaceChildren();
+                    document.getElementById("xbSecilen").textContent = `✅ Seçildi: ${u.username} • əvvəlki xəbərdarlıq sayı: ${Number(u.xeberdarliqSay) || 0}`;
+                };
+                box.appendChild(b);
+            });
+        };
         window.xbGonder = async function() {
             const u = allUsers.find(x => x.docId === xbSecim);
             if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
@@ -860,33 +882,43 @@
             } catch (e) { alert("❌ Xəta: " + e.message); }
         };
 
-        // ADMİN JURNALI (ruh_log: panel və gizli rejim əməliyyatları)
-        window.jurnalYukle = async function() {
-            const box = document.getElementById("jrList");
-            box.textContent = "Yüklənir...";
-            try {
-                const snap = await getDocs(query(collection(fsdb, "ruh_log"), orderBy("vaxt", "desc"), limit(100)));
-                box.innerHTML = snap.docs.map(d => {
-                    const l = d.data();
-                    return `<div class="log-row">[${esc(new Date(l.vaxt).toLocaleString("az-AZ"))}] <b>${esc(l.kim)}</b>: ${esc(l.is)}${l.kime ? ` ➔ <b>${esc(l.kime)}</b>` : ""}</div>`;
-                }).join("") || '<div class="hint">Jurnal boşdur.</div>';
-            } catch (e) { box.textContent = "❌ Xəta: " + e.message; }
-        };
-
+        // ƏMƏLİYYAT TARİXÇƏSİ: hər göndərənin ayrıca xanası, yuxarıda cəmi
+        let logDayandir = null;
         function listenLogs() {
-            const q = query(collection(fsdb, "transfer_logs"), orderBy("createdAt", "desc"), limit(30));
-            onSnapshot(q, (snap) => {
-                const box = document.getElementById("logsContainer");
-                if (snap.empty) { box.innerHTML = "<div class='hint'>Hələ göndəriş edilməyib.</div>"; return; }
-                let html = "";
+            if (logDayandir) logDayandir();
+            const box = document.getElementById("logsContainer");
+            const gun = Number(document.getElementById("logGun").value);
+            const baslangic = gun ? new Date().setHours(0, 0, 0, 0) - (gun - 1) * 86400000 : 0;
+            box.textContent = "Yüklənir...";
+            const q = query(collection(fsdb, "transfer_logs"), where("createdAt", ">=", baslangic), orderBy("createdAt", "desc"));
+            logDayandir = onSnapshot(q, (snap) => {
+                const roller = { admin: "Admin", adminka: "Adminka", mod: "Moderator", dealer: "Satıcı" };
+                const say = (n) => n.toLocaleString("az-AZ");
+                const xanalar = new Map();
                 snap.forEach(d => {
                     const l = d.data();
-                    const dt = new Date(l.createdAt).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
-                    html += `<div class="log-row">[${dt}] <b>${esc(l.fromName)}</b> (${esc(l.fromRole)}) ➔ <b>${esc(l.toName)}</b> (ID:${esc(l.toId)}): <b>${l.amount > 0 ? "+" : ""}${l.amount} ${l.type}</b></div>`;
+                    const key = l.fromRole + "|" + l.fromName;
+                    if (!xanalar.has(key)) xanalar.set(key, { ad: l.fromName, rol: l.fromRole, jeton: 0, bonus: 0, setirler: [] });
+                    const x = xanalar.get(key);
+                    const novJeton = /jeton/i.test(l.type);
+                    const nov = novJeton ? "Jeton 🪙" : "Bonus ❤️";
+                    const miqdar = Number(l.amount) || 0;
+                    const toplu = l.toId === "toplu";
+                    // toplu bonusda miqdar bir nəfər üçündür
+                    if (miqdar > 0) x[novJeton ? "jeton" : "bonus"] += miqdar * (toplu ? parseInt(l.toName, 10) || 1 : 1);
+                    const vaxt = new Date(l.createdAt).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+                    const kime = toplu ? `<b>${esc(l.toName)}</b> (hər birinə)` : `<b>${esc(l.toName)}</b> (ID: ${esc(l.toId)})`;
+                    x.setirler.push(`<div class="log-row">${vaxt}<br><b>${esc(l.fromName)}</b> ➔ ${kime}<br><b>${say(Math.abs(miqdar))} ${nov}</b> ${miqdar < 0 ? "balansdan çıxdı" : "göndərdi"}</div>`);
                 });
-                box.innerHTML = html;
-            });
+                const sira = [...xanalar.values()].sort((a, b) => (b.rol === "admin") - (a.rol === "admin"));
+                box.innerHTML = sira.map(x => `<div class="sub-box">
+                    <div class="sub-title">${esc(x.ad)} (${esc(roller[x.rol] || x.rol)})</div>
+                    <div style="margin-bottom:8px;">Göndərib: <b>${say(x.jeton)} Jeton 🪙</b> • <b>${say(x.bonus)} Bonus ❤️</b></div>
+                    <div style="max-height:40vh; overflow-y:auto;">${x.setirler.join("")}</div></div>`).join("")
+                    || "<div class='hint'>Bu müddətdə göndəriş yoxdur.</div>";
+            }, (e) => { box.textContent = "❌ Xəta: " + e.message; });
         }
+        window.listenLogs = listenLogs;
 
         // TOPLU BONUS
         function bulkList() {
@@ -1060,6 +1092,27 @@
         });
 
         // AD VƏ ŞƏKİL TƏMİZLƏMƏ
+        let tmSecim = null;
+        const tmYaz = (u) => {
+            document.getElementById("tmSecilen").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br><img src="${esc(u.avatar || "images/avatar/nophoto.svg")}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;">`;
+        };
+        window.tmTap = function() {
+            const q = document.getElementById("tmAxtar").value.trim().toLowerCase();
+            const box = document.getElementById("tmNetice");
+            tmSecim = null;
+            document.getElementById("tmSecilen").textContent = "Oyunçu seçilməyib.";
+            box.replaceChildren();
+            if (!q) return;
+            allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15).forEach(u => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn c-blue w-100";
+                b.style.marginBottom = "6px";
+                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
+                b.onclick = () => { tmSecim = u.docId; box.replaceChildren(); tmYaz(u); };
+                box.appendChild(b);
+            });
+        };
         async function tmSaxla(u, deyisiklik) {
             await updateDoc(doc(fsdb, "users", u.docId), deyisiklik);
             window.modQeyd?.("avatar" in deyisiklik ? "profil şəklini sildi" : "adı dəyişdi → " + deyisiklik.username, u);
@@ -1264,19 +1317,13 @@
             }
         };
 
-        // OYUNÇU ƏMƏLİYYATLARI: bir axtarış, bir seçim
-        let idpSecim = null, tmSecim = null, bcSecim = null, xbSecim = null;
-        const opSec = (id) => { idpSecim = tmSecim = bcSecim = xbSecim = id; };
-        const opYaz = (u) => {
-            document.getElementById("opKart").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br><img src="${esc(u.avatar || "images/avatar/nophoto.svg")}" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:12px;"><br>🪙 ${Number(u.jetons) || 0} • ❤️ ${Number(u.hearts) || 0} • ⚠️ ${Number(u.xeberdarliqSay) || 0}`;
-        };
-        const tmYaz = opYaz, bcYaz = opYaz;
-        window.opTap = function() {
-            const q = document.getElementById("opAxtar").value.trim().toLowerCase();
-            const box = document.getElementById("opNetice");
-            opSec(null);
-            document.getElementById("opKart").textContent = "Oyunçu seçilməyib.";
-            ["idpYeni", "tmAd", "bcMiqdar", "xbMetn"].forEach(id => document.getElementById(id).value = "");
+        // "ID dəyiş" bölməsi: ad və ya ID ilə axtar, seç, dəyiş
+        let idpSecim = null;
+        window.idAxtar = function() {
+            const q = document.getElementById("idpKohne").value.trim().toLowerCase();
+            const box = document.getElementById("idpNetice");
+            idpSecim = null;
+            document.getElementById("idpSecilen").textContent = "Oyunçu seçilməyib.";
             box.replaceChildren();
             if (!q) return;
             const tapilan = allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15);
@@ -1287,14 +1334,14 @@
                 b.className = "btn c-blue w-100";
                 b.style.marginBottom = "6px";
                 b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
-                b.onclick = () => { opSec(u.docId); box.replaceChildren(); opYaz(u); };
+                b.onclick = () => {
+                    idpSecim = u.docId;
+                    box.replaceChildren();
+                    document.getElementById("idpSecilen").textContent = `✅ Seçildi: ${u.username} (ID: ${u.customId || u.id})`;
+                };
                 box.appendChild(b);
             });
         };
-        window.addEventListener("oyuncular", (ev) => {
-            const u = ev.detail.find(x => x.docId === idpSecim);
-            if (u) opYaz(u);
-        });
         window.idBolmesindenDeyis = async function() {
             const u = allUsers.find(x => x.docId === idpSecim);
             if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
@@ -1655,33 +1702,4 @@
             ["jetonTargetInp", "bonusTargetInp", "rateSearchInp", "idFindInp", "banIdInp", "muteIdInp", "roleTargetInp"]
                 .forEach(id => document.getElementById(id).value = u ? u.docId : "");
             if (!u) return;
-            document.getElementById("plInfo").innerHTML = `<div style="font-size:18px;font-weight:800;">${esc(u.username)}</div>
-                <div class="hint">ID: ${shownId(u)}</div><div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div><div style="margin-top:6px;">${tags(u)}</div>`;
-            searchRatingUser();
-        }
-
-        window.openPlayer = function(uid) {
-            plUid = uid;
-            ["jetonAmountInp", "bonusAmountInp", "newIdValueInp"].forEach(id => document.getElementById(id).value = "");
-            document.getElementById("ratingUserPanel").innerHTML = "";
-            renderPlayerCard();
-            window.scrollTo(0, 0);
-        };
-        window.closePlayer = function() { plUid = null; renderPlayers(); };
-        window.openRibbon = function() {
-            const u = allUsers.find(x => x.docId === plUid);
-            if (!u) return;
-            document.getElementById("lentTargetInp").value = u.docId;
-            previewTarget("lentTargetInp", "lentPreview");
-            location.hash = "#/ribbon";
-        };
-
-        init();
-    </script>
-    <script type="module" src="js/core/admin-elan.js?v=1"></script>
-    <script type="module" src="js/core/admin-moderator.js?v=1"></script>
-    <script type="module" src="js/core/admin-rollent.js?v=1"></script>
-    <script type="module" src="js/core/admin-masalar.js?v=1"></script>
-    <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
-</body>
-</html>
+ 
