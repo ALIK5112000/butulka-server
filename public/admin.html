@@ -205,8 +205,29 @@
 
         <div class="wrap" id="mainWrap">
 
+            <!-- MOD PANELİ (kodu: js/core/admin-mod.js və satis-paneli.js) -->
+            <div class="acc-item" id="modsusSehife" data-roles="mod" data-page="modsus" data-group="MODERASİYA" data-icon="🔇" data-title="Susdur / aç">
+                <h2 class="page-head">🔇 Susdur / aç</h2>
+                <input type="text" id="modsusAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si">
+                <div id="modsusNetice"></div>
+                <h3>Sizin susdurduqlarınız</h3>
+                <div id="modsusList"></div>
+            </div>
+
+            <div class="acc-item" id="modbanSehife" data-roles="mod" data-page="modban" data-group="MODERASİYA" data-icon="🚫" data-title="Ban et / aç">
+                <h2 class="page-head">🚫 Ban et / aç</h2>
+                <input type="text" id="modbanAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si">
+                <div id="modbanNetice"></div>
+                <h3>Sizin ban etdikləriniz</h3>
+                <div id="modbanList"></div>
+            </div>
+
+            <div class="acc-item" id="modsatisSehife" data-roles="mod" data-page="modsatis" data-group="İQTİSADİYYAT" data-icon="💰" data-title="Satış">
+                <h2 class="page-head">💰 Satış</h2>
+            </div>
+
             <!-- 1. OYUNÇULAR -->
-            <div class="acc-item" data-roles="admin,adminka,mod" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
+            <div class="acc-item" data-roles="admin,adminka" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
                 <h2 class="page-head">👥 Oyunçular</h2>
 
                 <div id="plCard" style="display:none;">
@@ -1876,6 +1897,8 @@
     <script type="module" src="js/core/admin-rollent.js?v=1"></script>
     <script type="module" src="js/core/admin-masalar.js?v=1"></script>
     <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
-    <script type="module" src="js/core/admin-satis.js?v=1"></script>
+    <script type="module" src="js/core/admin-satis.js?v=2"></script>
+    <script type="module" src="js/core/admin-mod.js?v=1"></script>
+    <script type="module" src="js/core/satis-paneli.js?v=2"></script>
 </body>
 </html>
