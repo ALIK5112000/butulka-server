@@ -154,7 +154,7 @@
     const HEDIYYE_FAYLLARI = [
         "./klip.js",
         "./mahni.js",
-        "./muherrik.js?v=12",
+        "./muherrik.js?v=13",
         "./secim.js"
     ];
     HEDIYYE_FAYLLARI.forEach(fayl => {
@@ -438,7 +438,7 @@
         const grid = document.getElementById('hediyye-grid-list');
         if (!grid) return;
 
-        const siyahi = [...window.HediyyelerBaza].sort((a, b) => siraOnceliyi(a) - siraOnceliyi(b));
+        const siyahi = window.HediyyelerBaza.filter(h => !h.gizli).sort((a, b) => siraOnceliyi(a) - siraOnceliyi(b));
 
         if (siyahi.length === 0) {
             grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; color:#999; padding:8vw 0; font-size:3.5vw;">Hədiyyələr yüklənir...</div>`;
