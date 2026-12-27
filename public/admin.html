@@ -371,8 +371,8 @@
             </div>
 
             <!-- MODERATORLAR (kodu: js/core/admin-moderator.js) -->
-            <div class="acc-item" data-roles="admin" data-page="moderator" data-group="MODERASİYA" data-icon="👮" data-title="Moderatorlar">
-                <h2 class="page-head">👮 Moderatorlar</h2>
+            <div class="acc-item" data-roles="admin" data-page="moderator" data-group="MODERASİYA" data-icon="👮" data-title="Rütbə ver">
+                <h2 class="page-head">👮 Rütbə ver</h2>
                 <div class="acc-body">
                     <p class="hint">Moderator təyin et və ya geri al. «İşləri» düyməsi onun gördüyü işləri və cəzalandırdığı oyunçuları göstərir.</p>
                     <input type="text" id="modInp" class="inp" placeholder="Oyunçunun ID-si və ya adı...">
@@ -387,8 +387,8 @@
             </div>
 
             <!-- REYTİNQ İDARƏSİ (kodu: js/core/admin-reytinq.js) -->
-            <div class="acc-item" data-roles="admin" data-page="reytinq" data-group="MODERASİYA" data-icon="🏆" data-title="Reytinq idarəsi">
-                <h2 class="page-head">🏆 Reytinq idarəsi</h2>
+            <div class="acc-item" data-roles="admin" data-page="reytinq" data-group="MODERASİYA" data-icon="🏆" data-title="Top idarəsi">
+                <h2 class="page-head">🏆 Top idarəsi</h2>
                 <div class="acc-body">
                     <p class="hint">Gizlədilən oyunçu reytinqdə və TOP-10-da görünmür. Xalları silinmir.</p>
                     <input type="text" id="ryAxtar" class="inp" placeholder="Oyunçunun adını və ya ID-sini yazın">
@@ -460,6 +460,28 @@
                     <div id="xbSecilen" class="hint">Oyunçu seçilməyib.</div>
                     <input type="text" id="xbMetn" class="inp" maxlength="300" placeholder="Xəbərdarlıq mətni">
                     <button type="button" class="btn c-yellow w-100" onclick="xbGonder()">Xəbərdarlıq göndər</button>
+                </div>
+            </div>
+
+            <!-- TƏTBİQ BİLDİRİŞİ -->
+            <div class="acc-item" data-roles="admin" data-page="tetbiq" data-group="SİSTEM" data-icon="📲" data-title="Tətbiq bildirişi">
+                <h2 class="page-head">📲 Tətbiq bildirişi</h2>
+                <div class="acc-body">
+                    <p class="hint" id="tbHal">Yüklənir...</p>
+                    <input type="text" id="tbMetn" class="inp" maxlength="150" placeholder="Mətn (boş qalsa hazır mətn çıxır)">
+                    <button type="button" class="btn c-green w-100" onclick="tetbiqYaz(true)">Aç / mətni yadda saxla</button>
+                    <button type="button" class="btn c-red w-100" style="margin-top:7px;" onclick="tetbiqYaz(false)">Bağla</button>
+                </div>
+            </div>
+
+            <!-- ADMİN ƏLAQƏLƏRİ -->
+            <div class="acc-item" data-roles="admin" data-page="elaqe" data-group="SİSTEM" data-icon="📞" data-title="Admin əlaqələri">
+                <h2 class="page-head">📞 Admin əlaqələri</h2>
+                <div class="acc-body">
+                    <p class="hint">Oyunçu bunları profildə, ayarlarda görür. Boş qalan düymə göstərilmir.</p>
+                    <input type="tel" id="elWa" class="inp" placeholder="WhatsApp nömrəsi (məs. +994501234567)">
+                    <input type="text" id="elTg" class="inp" placeholder="Telegram istifadəçi adı (məs. @butulka)">
+                    <button type="button" class="btn c-green w-100" onclick="elaqeYaz()">Yadda saxla</button>
                 </div>
             </div>
 
@@ -1144,6 +1166,34 @@
 
         // HƏDİYYƏ GİZLƏTMƏ
         let gizliHediyye = {};
+        function listenTetbiq() {
+            onValue(ref(rtdb, "sistem/tetbiqBildiris"), (s) => {
+                const x = s.val() || {};
+                document.getElementById("tbHal").textContent = x.aktiv ? "Hazırda: AÇIQDIR" : "Hazırda: BAĞLIDIR";
+                document.getElementById("tbMetn").value = x.metn || "";
+            }, (e) => { document.getElementById("tbHal").textContent = "Xəta: " + e.message; });
+        }
+        window.tetbiqYaz = async function(aktiv) {
+            try { await set(ref(rtdb, "sistem/tetbiqBildiris"), { aktiv, metn: document.getElementById("tbMetn").value.trim() }); }
+            catch (e) { alert("Xəta: " + e.message); }
+        };
+
+        function listenElaqe() {
+            onValue(ref(rtdb, "sistem/adminElaqe"), (s) => {
+                const x = s.val() || {};
+                document.getElementById("elWa").value = x.whatsapp || "";
+                document.getElementById("elTg").value = x.telegram || "";
+            }, (e) => console.warn(e));
+        }
+        window.elaqeYaz = async function() {
+            const whatsapp = document.getElementById("elWa").value.replace(/\D/g, "");
+            const telegram = document.getElementById("elTg").value.trim().replace(/^(https?:\/\/)?t\.me\/|^@/, "");
+            if (whatsapp && (whatsapp.length < 10 || whatsapp.startsWith("0"))) return alert("WhatsApp nömrəsini ölkə kodu ilə yazın (+994...).");
+            if (telegram && !/^\w{4,32}$/.test(telegram)) return alert("Telegram istifadəçi adı düzgün deyil.");
+            try { await set(ref(rtdb, "sistem/adminElaqe"), { whatsapp, telegram }); alert("✅ Yadda saxlanıldı."); }
+            catch (e) { alert("Xəta: " + e.message); }
+        };
+
         function listenGizli() {
         onValue(ref(rtdb, "sistem/hediyyeGizli"), (s) => {
             gizliHediyye = s.val() || {};
@@ -1162,6 +1212,8 @@
         // HƏDİYYƏ QİYMƏTLƏRİ
         function listenQiymet() {
             listenGizli();
+            listenElaqe();
+            listenTetbiq();
             onValue(ref(rtdb, "sistem/hediyyeQiymet"), (s) => {
                 const q = s.val() || {};
                 document.getElementById("qiymetList").innerHTML = HEDIYYE_KATALOQ.map(h => `
