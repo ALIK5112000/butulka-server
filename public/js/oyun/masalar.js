@@ -196,7 +196,13 @@ document.head.insertAdjacentHTML("beforeend", `
 `);
 
 const cari = cariOyuncu() || {};
-const QIYMET = 5000, GUN30 = 30 * 86400000, ADMIN = "511";
+let QIYMET = 5000, GUN = 30;   // admin paneldən dəyişir: sistem/masaQiymet
+const ADMIN = "511";
+onValue(ref(rtdb, "sistem/masaQiymet"), (s) => {
+  const x = s.val() || {};
+  QIYMET = Number(x.qiymet) > 0 ? Number(x.qiymet) : 5000;
+  GUN = Number(x.gun) > 0 ? Number(x.gun) : 30;
+});
 const AYRILMA_LIMIT = 5000;
 const $ = (id) => document.getElementById(id);
 const xetaGoster = (e) => toast("Xəta: " + ((e && (e.message || (e.reason && e.reason.message))) || e) + (e && e.filename ? " [" + e.filename.split("/").pop() + ":" + e.lineno + "]" : ""));
@@ -682,7 +688,7 @@ async function masaAl(n, parolHash) {
     const j = Number((u.data() || {}).jetons || 0);
     if (j < QIYMET) throw new Error("JETON");
     tx.update(uref, { jetons: j - QIYMET });
-    tx.set(mref, { sahib: cari.docId, sahibAd: u.data().username || "", parolHash, yaradildi: Date.now(), bitis: Date.now() + GUN30 });
+    tx.set(mref, { sahib: cari.docId, sahibAd: u.data().username || "", parolHash, yaradildi: Date.now(), bitis: Date.now() + GUN * 86400000 });
   });
   kilitYazBirbasa(n, !!parolHash);
   sahibYaz([...sahibOxu(), String(n)]);
@@ -885,9 +891,9 @@ export async function menimMasamModal(masaNo = MASA_NOMRESI, ilkinData = null) {
         if (j < QIYMET) throw new Error("JETON");
         const cariBitis = Math.max(Date.now(), Number((mSnap.data() || {}).bitis || Date.now()));
         tx.update(uref, { jetons: j - QIYMET });
-        tx.update(mref, { bitis: cariBitis + GUN30 });
+        tx.update(mref, { bitis: cariBitis + GUN * 86400000 });
       });
-      toast(`Masa #${n} müddəti 30 gün uzadıldı`);
+      toast(`Masa #${n} müddəti ${GUN} gün uzadıldı`);
       menimMasamModal(n);
     } catch (e) {
       toast(e.message === "JETON" ? "Kifayət qədər jetonunuz yoxdur" : "Xəta: " + e.message);
@@ -937,7 +943,7 @@ async function yaratModal() {
     return menimMasamModal(MASA_NOMRESI, m);
   }
   ac(`<div class="mk2"><button class="mx2" id="yX">✕</button><div class="ic"><h2>Masa yarat</h2>
-    <p>Öz masan: ${QIYMET} ${COIN}, 30 gün sənindir. Şifrə yazsan, masaya yalnız şifrəni bilənlər gir bilər. Sən masadan çıxsan da masa kilidli qalır (müddət bitənə qədər); 30 gün ərzində şifrəni istədiyin vaxt dəyişə və ya silə bilərsən. Müddət bitəndə masa adi masa olur. Jeton yalnız masa yaranında çıxılır.</p>
+    <p>Öz masan: ${QIYMET} ${COIN}, ${GUN} gün sənindir. Şifrə yazsan, masaya yalnız şifrəni bilənlər gir bilər. Sən masadan çıxsan da masa kilidli qalır (müddət bitənə qədər); ${GUN} gün ərzində şifrəni istədiyin vaxt dəyişə və ya silə bilərsən. Müddət bitəndə masa adi masa olur. Jeton yalnız masa yaranında çıxılır.</p>
     <label>Masa nömrəsi</label><input id="yNo" type="text" inputmode="numeric" placeholder="Masa nömrəsi: 1-999999 (boş - avtomatik)">
     <label>Şifrə</label><input id="yPar" type="text" placeholder="Şifrə (istəyə bağlı)"></div>
     <div class="alt"><button class="ok" id="yYarat">Yarat · ${COIN} ${QIYMET}</button><button class="ig" id="yLegv">Ləğv et</button></div></div>`);
@@ -956,7 +962,7 @@ async function yaratModal() {
       }
       if (!n) { is = false; return toast("Boş nömrə tapılmadı, yenidən cəhd et"); }
       await masaAl(n, await hash($("yPar").value.trim()));
-      toast("Masa yaradıldı! 30 gün sənindir");
+      toast(`Masa yaradıldı! ${GUN} gün sənindir`);
       setTimeout(() => git(n), 800);
     } catch (e) {
       is = false;
