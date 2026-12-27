@@ -1702,4 +1702,33 @@
             ["jetonTargetInp", "bonusTargetInp", "rateSearchInp", "idFindInp", "banIdInp", "muteIdInp", "roleTargetInp"]
                 .forEach(id => document.getElementById(id).value = u ? u.docId : "");
             if (!u) return;
- 
+            document.getElementById("plInfo").innerHTML = `<div style="font-size:18px;font-weight:800;">${esc(u.username)}</div>
+                <div class="hint">ID: ${shownId(u)}</div><div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div><div style="margin-top:6px;">${tags(u)}</div>`;
+            searchRatingUser();
+        }
+
+        window.openPlayer = function(uid) {
+            plUid = uid;
+            ["jetonAmountInp", "bonusAmountInp", "newIdValueInp"].forEach(id => document.getElementById(id).value = "");
+            document.getElementById("ratingUserPanel").innerHTML = "";
+            renderPlayerCard();
+            window.scrollTo(0, 0);
+        };
+        window.closePlayer = function() { plUid = null; renderPlayers(); };
+        window.openRibbon = function() {
+            const u = allUsers.find(x => x.docId === plUid);
+            if (!u) return;
+            document.getElementById("lentTargetInp").value = u.docId;
+            previewTarget("lentTargetInp", "lentPreview");
+            location.hash = "#/ribbon";
+        };
+
+        init();
+    </script>
+    <script type="module" src="js/core/admin-elan.js?v=1"></script>
+    <script type="module" src="js/core/admin-moderator.js?v=1"></script>
+    <script type="module" src="js/core/admin-rollent.js?v=1"></script>
+    <script type="module" src="js/core/admin-masalar.js?v=1"></script>
+    <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
+</body>
+</html>
