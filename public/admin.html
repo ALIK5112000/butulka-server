@@ -407,7 +407,9 @@
             <div class="acc-item" data-roles="admin" data-page="iddeyis" data-group="MODERASİYA" data-icon="🆔" data-title="ID dəyiş">
                 <h2 class="page-head">🆔 ID dəyiş</h2>
                 <div class="acc-body">
-                    <input type="text" id="idpKohne" class="inp" placeholder="Oyunçunun indiki ID-si">
+                    <input type="text" id="idpKohne" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="idAxtar()">
+                    <div id="idpNetice"></div>
+                    <div id="idpSecilen" class="hint">Oyunçu seçilməyib.</div>
                     <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
                     <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">Dəyiş</button>
                 </div>
@@ -1062,15 +1064,39 @@
             }
         };
 
-        // "ID dəyiş" bölməsi: xanaları aşağıdakı funksiyaya ötürür
+        // "ID dəyiş" bölməsi: ad və ya ID ilə axtar, seç, dəyiş
+        let idpSecim = null;
+        window.idAxtar = function() {
+            const q = document.getElementById("idpKohne").value.trim().toLowerCase();
+            const box = document.getElementById("idpNetice");
+            idpSecim = null;
+            document.getElementById("idpSecilen").textContent = "Oyunçu seçilməyib.";
+            box.replaceChildren();
+            if (!q) return;
+            const tapilan = allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15);
+            if (!tapilan.length) box.textContent = "Oyunçu tapılmadı.";
+            tapilan.forEach(u => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn c-blue w-100";
+                b.style.marginBottom = "6px";
+                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
+                b.onclick = () => {
+                    idpSecim = u.docId;
+                    box.replaceChildren();
+                    document.getElementById("idpSecilen").textContent = `✅ Seçildi: ${u.username} (ID: ${u.customId || u.id})`;
+                };
+                box.appendChild(b);
+            });
+        };
         window.idBolmesindenDeyis = async function() {
-            const kohne = document.getElementById("idpKohne").value.trim().toLowerCase();
-            const u = allUsers.find(x => [x.customId || x.id, x.docId].some(v => String(v || "").toLowerCase() === kohne));
-            if (!kohne || !u) return alert("Bu ID ilə oyunçu tapılmadı!");
+            const u = allUsers.find(x => x.docId === idpSecim);
+            if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
             const yeni = document.getElementById("idpYeni").value.trim();
-            if (yeni && !confirm(`${u.username}: ID "${u.customId || u.id}" → "${yeni}" edilsin?`)) return;
+            if (!yeni) return alert("Yeni ID nömrəsi və ya ad yazın!");
+            if (!confirm(`${u.username}: ID "${u.customId || u.id}" → "${yeni}" edilsin?`)) return;
             document.getElementById("idFindInp").value = u.docId;
-            document.getElementById("newIdValueInp").value = document.getElementById("idpYeni").value.trim();
+            document.getElementById("newIdValueInp").value = yeni;
             await window.updateUserCustomId();
         };
 
