@@ -403,6 +403,16 @@
                 </div>
             </div>
 
+            <!-- ID DƏYİŞ -->
+            <div class="acc-item" data-roles="admin" data-page="iddeyis" data-group="MODERASİYA" data-icon="🆔" data-title="ID dəyiş">
+                <h2 class="page-head">🆔 ID dəyiş</h2>
+                <div class="acc-body">
+                    <input type="text" id="idpKohne" class="inp" placeholder="Oyunçunun indiki ID-si">
+                    <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
+                    <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">Dəyiş</button>
+                </div>
+            </div>
+
             <!-- ROL LENTİ (kodu: js/core/admin-rollent.js) -->
             <div class="acc-item" data-roles="admin" data-page="rollent" data-group="MODERASİYA" data-icon="👑" data-title="Rol lenti">
                 <h2 class="page-head">👑 Rol lenti</h2>
@@ -1050,6 +1060,18 @@
             } catch (err) {
                 alert("❌ Xəta: " + err.message);
             }
+        };
+
+        // "ID dəyiş" bölməsi: xanaları aşağıdakı funksiyaya ötürür
+        window.idBolmesindenDeyis = async function() {
+            const kohne = document.getElementById("idpKohne").value.trim().toLowerCase();
+            const u = allUsers.find(x => [x.customId || x.id, x.docId].some(v => String(v || "").toLowerCase() === kohne));
+            if (!kohne || !u) return alert("Bu ID ilə oyunçu tapılmadı!");
+            const yeni = document.getElementById("idpYeni").value.trim();
+            if (yeni && !confirm(`${u.username}: ID "${u.customId || u.id}" → "${yeni}" edilsin?`)) return;
+            document.getElementById("idFindInp").value = u.docId;
+            document.getElementById("newIdValueInp").value = document.getElementById("idpYeni").value.trim();
+            await window.updateUserCustomId();
         };
 
         // 3. ID DƏYİŞMƏK VƏ YA AD YAZMAQ
