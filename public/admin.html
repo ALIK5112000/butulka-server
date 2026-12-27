@@ -424,6 +424,42 @@
                 </div>
             </div>
 
+            <!-- STATİSTİKA -->
+            <div class="acc-item" data-roles="admin" data-page="statistika" data-group="OYUNÇULAR" data-icon="📊" data-title="Statistika">
+                <h2 class="page-head">📊 Statistika</h2>
+                <div class="acc-body"><div id="statBox">Yüklənir...</div></div>
+            </div>
+
+            <!-- AD VƏ ŞƏKİL TƏMİZLƏMƏ -->
+            <div class="acc-item" data-roles="admin" data-page="temizle" data-group="MODERASİYA" data-icon="🧹" data-title="Ad və şəkil təmizləmə">
+                <h2 class="page-head">🧹 Ad və şəkil təmizləmə</h2>
+                <div class="acc-body">
+                    <input type="text" id="tmAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="tmTap()">
+                    <div id="tmNetice"></div>
+                    <div id="tmSecilen" class="hint">Oyunçu seçilməyib.</div>
+                    <input type="text" id="tmAd" class="inp" maxlength="20" placeholder="Yeni ad">
+                    <button type="button" class="btn c-blue w-100" onclick="tmAdDeyis()">Adı dəyiş</button>
+                    <button type="button" class="btn c-red w-100" style="margin-top:7px;" onclick="tmSekilSil()">Profil şəklini sil</button>
+                </div>
+            </div>
+
+            <!-- REYTİNQ SIFIRLAMA -->
+            <div class="acc-item" data-roles="admin" data-page="sifirla" data-group="MODERASİYA" data-icon="♻️" data-title="Reytinq sıfırlama">
+                <h2 class="page-head">♻️ Reytinq sıfırlama</h2>
+                <div class="acc-body">
+                    <p class="hint">Seçilən reytinqdə bütün oyunçuların xalı 0 olur. Sonuncu sıfırlamanı geri qaytarmaq olar.</p>
+                    <select id="sfNov" class="inp">
+                        <option value="kisses">💋 Öpüş</option>
+                        <option value="music">🎵 Mahnı</option>
+                        <option value="smiles">😄 Smaylik</option>
+                        <option value="gifts">👑 Hədiyyə</option>
+                        <option value="cutUrek">💞 Cütlük</option>
+                    </select>
+                    <button type="button" class="btn c-red w-100" onclick="reytinqSifirla()">Sıfırla</button>
+                    <button type="button" class="btn c-gray w-100" style="margin-top:7px;" onclick="reytinqQaytar()">↩️ Geri qaytar</button>
+                </div>
+            </div>
+
             <!-- ROL LENTİ (kodu: js/core/admin-rollent.js) -->
             <div class="acc-item" data-roles="admin" data-page="rollent" data-group="MODERASİYA" data-icon="👑" data-title="Rol lenti">
                 <h2 class="page-head">👑 Rol lenti</h2>
@@ -915,6 +951,112 @@
             onValue(ref(rtdb, "sistem/onlayn"), (s) => { onlineData = s.val() || {}; renderOnline(); },
                 (e) => { document.getElementById("onlineSay").textContent = "Xəta: " + e.message; });
         }
+
+        // STATİSTİKA (oyunçu siyahısı yeniləndikcə yenidən hesablanır)
+        window.addEventListener("oyuncular", (ev) => {
+            const hamisi = ev.detail;
+            const gunBasi = new Date().setHours(0, 0, 0, 0);
+            const qosulan = (t) => hamisi.filter(u => Number(u.createdAt) >= t).length;
+            const cem = (f) => hamisi.filter(u => u.role !== "admin").reduce((s, u) => s + (Number(u[f]) || 0), 0).toLocaleString("az-AZ");
+            const setirler = [
+                ["👥 Ümumi oyunçu", hamisi.length],
+                ["🆕 Bu gün qoşulan", qosulan(gunBasi)],
+                ["📅 Son 7 gündə qoşulan", qosulan(gunBasi - 6 * 86400000)],
+                ["🗓️ Son 30 gündə qoşulan", qosulan(gunBasi - 29 * 86400000)],
+                ["🪙 Oyunçulardakı jeton", cem("jetons")],
+                ["❤️ Oyunçulardakı ürək", cem("hearts")],
+                ["🚫 Banlı hesab", hamisi.filter(u => u.banned || Number(u.blockedUntil) > Date.now()).length]
+            ];
+            const zengin = hamisi.filter(u => u.role !== "admin").sort((x, y) => (Number(y.jetons) || 0) - (Number(x.jetons) || 0)).slice(0, 5);
+            document.getElementById("statBox").innerHTML =
+                setirler.map(([ad, say]) => `<div class="seat-row"><span>${ad}</span><b>${say}</b></div>`).join("") +
+                "<h3>Ən çox jetonu olanlar</h3>" +
+                zengin.map(u => `<div class="seat-row"><span>${esc(u.username)} (ID: ${esc(u.customId || u.id)})</span><b>🪙 ${Number(u.jetons) || 0}</b></div>`).join("");
+        });
+
+        // AD VƏ ŞƏKİL TƏMİZLƏMƏ
+        let tmSecim = null;
+        const tmYaz = (u) => {
+            document.getElementById("tmSecilen").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br><img src="${esc(u.avatar || "images/avatar/nophoto.svg")}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;">`;
+        };
+        window.tmTap = function() {
+            const q = document.getElementById("tmAxtar").value.trim().toLowerCase();
+            const box = document.getElementById("tmNetice");
+            tmSecim = null;
+            document.getElementById("tmSecilen").textContent = "Oyunçu seçilməyib.";
+            box.replaceChildren();
+            if (!q) return;
+            allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15).forEach(u => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn c-blue w-100";
+                b.style.marginBottom = "6px";
+                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
+                b.onclick = () => { tmSecim = u.docId; box.replaceChildren(); tmYaz(u); };
+                box.appendChild(b);
+            });
+        };
+        async function tmSaxla(u, deyisiklik) {
+            await updateDoc(doc(fsdb, "users", u.docId), deyisiklik);
+            tmYaz({ ...u, ...deyisiklik });
+            try {   // masada oturubsa, orada da yenilənsin
+                const masalar = (await get(ref(rtdb, "masalar"))).val() || {};
+                for (const [no, m] of Object.entries(masalar))
+                    for (const [i, p] of Object.entries((m && m.oturacaqlar) || {}))
+                        if (p && p.uid === u.docId) await update(ref(rtdb, `masalar/${no}/oturacaqlar/${i}`), deyisiklik);
+            } catch (e) { console.warn(e); }
+        }
+        window.tmAdDeyis = async function() {
+            const u = allUsers.find(x => x.docId === tmSecim);
+            if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
+            const ad = document.getElementById("tmAd").value.trim();
+            if (!ad) return alert("Yeni adı yazın!");
+            if (allUsers.some(x => x.docId !== u.docId && [x.username, x.id, x.customId].some(v => String(v || "").toLowerCase() === ad.toLowerCase()))) return alert("❌ Bu ad artıq tutulub!");
+            if (!confirm(`"${u.username}" → "${ad}" edilsin? Oyunçu girişdə yeni adını və ya ID-sini yazmalı olacaq.`)) return;
+            try { await tmSaxla(u, { username: ad }); document.getElementById("tmAd").value = ""; alert("✅ Ad dəyişdirildi."); }
+            catch (e) { alert("❌ Xəta: " + e.message); }
+        };
+        window.tmSekilSil = async function() {
+            const u = allUsers.find(x => x.docId === tmSecim);
+            if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
+            if (!confirm(`${u.username}: profil şəkli silinsin?`)) return;
+            try { await tmSaxla(u, { avatar: "" }); alert("✅ Şəkil silindi."); }
+            catch (e) { alert("❌ Xəta: " + e.message); }
+        };
+
+        // REYTİNQ SIFIRLAMA (köhnə xal users.reytinqEvvelki içində saxlanılır)
+        const sfAd = () => document.getElementById("sfNov").selectedOptions[0].textContent;
+        const sfSaved = { kisses: "kisses", music: "music", smiles: "smiles" };
+        async function sfYaz(siyahi, deyisiklik) {
+            for (let i = 0; i < siyahi.length; i += 400) {   // Firestore bir paketdə 500-dən çox yazı qəbul etmir
+                const batch = writeBatch(fsdb);
+                siyahi.slice(i, i + 400).forEach(u => batch.update(doc(fsdb, "users", u.docId), deyisiklik(u)));
+                await batch.commit();
+            }
+        }
+        // dondurulmuş oyunçunun əsl xalı saved_ sahəsindədir
+        const sfDonub = (u, f) => sfSaved[f] && Number(u["freeze_" + f]) > 0;
+        window.reytinqSifirla = async function() {
+            const f = document.getElementById("sfNov").value;
+            if (!allUsers.length) return alert("Oyunçular hələ yüklənməyib.");
+            if (prompt(`${sfAd()} reytinqi HAMI üçün sıfırlanacaq. Əvvəlki sıfırlamanın ehtiyatı əvəz olunacaq.\nTəsdiq üçün SIFIRLA yazın:`) !== "SIFIRLA") return;
+            try {
+                await sfYaz(allUsers, u => sfDonub(u, f)
+                    ? { [`reytinqEvvelki.${f}`]: Number(u["saved_" + f]) || 0, ["saved_" + f]: 0, [f]: 0 }
+                    : { [`reytinqEvvelki.${f}`]: Number(u[f]) || 0, [f]: 0 });
+                alert("✅ Sıfırlandı.");
+            } catch (e) { alert("❌ Xəta (bir hissəsi yazılmış ola bilər): " + e.message); }
+        };
+        window.reytinqQaytar = async function() {
+            const f = document.getElementById("sfNov").value;
+            const siyahi = allUsers.filter(u => u.reytinqEvvelki && u.reytinqEvvelki[f] != null);
+            if (!siyahi.length) return alert("Bu reytinq üçün ehtiyat yoxdur.");
+            if (!confirm(`${sfAd()}: köhnə xallar geri qaytarılsın?`)) return;
+            try {
+                await sfYaz(siyahi, u => ({ [sfDonub(u, f) ? "saved_" + f : f]: increment(u.reytinqEvvelki[f]), [`reytinqEvvelki.${f}`]: null }));
+                alert("✅ Geri qaytarıldı.");
+            } catch (e) { alert("❌ Xəta: " + e.message); }
+        };
 
         // HƏDİYYƏ GİZLƏTMƏ
         let gizliHediyye = {};
