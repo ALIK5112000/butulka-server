@@ -1,5 +1,6 @@
 // js/core/satis-paneli.js
-// Profil səhifəsi: satıcının satış paneli (balans, ID/ad ilə axtarış, göndərmə, tarixçə).
+// Satış paneli (balans, ID/ad ilə axtarış, göndərmə, tarixçə).
+// Satıcıya profil səhifəsində, moda isə Mod Panelinin "Satış" bölməsində göstərilir.
 import { fsdb } from "./firebase.js";
 import { collection, doc, getDocs, onSnapshot, query, where, limit, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -14,7 +15,36 @@ let secilen = null;      // göndəriləcək oyunçu
 let tarixceDayandir = null;
 let mesgul = false;
 
+const panelYeri = el("modsatisSehife");     // yalnız admin.html-də var
+const K = panelYeri
+    ? { inp: "inp", btn: "btn c-green w-100", sec: "btn c-blue w-100", sira: "log-row" }
+    : { inp: "input-box", btn: "primary-btn", sec: "settings-btn", sira: "user-row" };
+const satisIcazesi = m => m.satici === true || m.role === "dealer" || m.role === "mod";
+
+const forma = () => `<div id="satisBalans" style="font-size:18px;font-weight:800;margin-bottom:14px;"></div>
+    <input type="text" id="satisAxtarInp" class="${K.inp}" placeholder="Oyunçunun ID nömrəsi və ya adı">
+    <button type="button" class="${K.btn}" id="satisAxtar" style="margin-bottom:10px;">🔎 Axtar</button>
+    <div id="satisNetice"></div>
+    <div id="satisSecilen" style="font-size:13px;color:#94a3b8;margin-bottom:10px;">Oyunçu seçilməyib.</div>
+    <input type="number" id="satisJetonInp" class="${K.inp}" min="1" placeholder="Jeton miqdarı">
+    <input type="number" id="satisBonusInp" class="${K.inp}" min="1" placeholder="Bonus miqdarı">
+    <button type="button" class="${K.btn}" id="satisGonder">Göndər</button>
+    <div style="font-size:13px;font-weight:700;color:#94a3b8;margin:18px 0 8px;">TARİXÇƏ</div>
+    <div id="satisTarixce">Yüklənir...</div>`;
+
+function hadiseler() {
+    el("satisAxtar").onclick = axtar;
+    el("satisAxtarInp").onkeydown = e => { if (e.key === "Enter") axtar(); };
+    el("satisGonder").onclick = gonder;
+}
+
 function qur() {
+    if (panelYeri) {
+        panelYeri.insertAdjacentHTML("beforeend", forma());
+        hadiseler();
+        return;
+    }
+
     const duyme = document.createElement("button");
     duyme.type = "button";
     duyme.id = "satisDuyme";
@@ -30,23 +60,12 @@ function qur() {
     pencere.className = "sheet-overlay";
     pencere.innerHTML = `<div class="sheet" style="max-height:88vh;overflow-y:auto;">
         <div class="sheet-header"><div class="sheet-title">🟢 Satış paneli</div><button type="button" class="close-btn" id="satisBagla">✕</button></div>
-        <div id="satisBalans" style="font-size:18px;font-weight:800;margin-bottom:14px;"></div>
-        <input type="text" id="satisAxtarInp" class="input-box" placeholder="Oyunçunun ID nömrəsi və ya adı">
-        <button type="button" class="primary-btn" id="satisAxtar" style="margin-bottom:10px;">🔎 Axtar</button>
-        <div id="satisNetice"></div>
-        <div id="satisSecilen" style="font-size:13px;color:#94a3b8;margin-bottom:10px;">Oyunçu seçilməyib.</div>
-        <input type="number" id="satisJetonInp" class="input-box" min="1" placeholder="Jeton miqdarı">
-        <input type="number" id="satisBonusInp" class="input-box" min="1" placeholder="Bonus miqdarı">
-        <button type="button" class="primary-btn" id="satisGonder" style="background:linear-gradient(135deg,#16a34a,#15803d);">Göndər</button>
-        <div style="font-size:13px;font-weight:700;color:#94a3b8;margin:18px 0 8px;">TARİXÇƏ</div>
-        <div id="satisTarixce">Yüklənir...</div>
+        ${forma()}
     </div>`;
     document.body.appendChild(pencere);
     pencere.onclick = e => { if (e.target === pencere) bagla(); };
     el("satisBagla").onclick = bagla;
-    el("satisAxtar").onclick = axtar;
-    el("satisAxtarInp").onkeydown = e => { if (e.key === "Enter") axtar(); };
-    el("satisGonder").onclick = gonder;
+    hadiseler();
 }
 
 function balansYaz() {
@@ -55,11 +74,15 @@ function balansYaz() {
 
 function ac() {
     el("satisSheet").classList.add("open");
+    tarixce();
+}
+
+function tarixce() {
     if (tarixceDayandir) return;
     tarixceDayandir = onSnapshot(query(collection(fsdb, "transfer_logs"), where("fromId", "==", sessiya.docId)), (snap) => {
         const sira = snap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
         el("satisTarixce").innerHTML = sira.map(l => `
-            <div class="user-row"><div>
+            <div class="${K.sira}"><div>
                 <div style="font-weight:700;">${esc(l.toName)} <span style="font-size:11px;color:#fbbf24;">(ID ${esc(l.toId)})</span></div>
                 <div style="font-size:12px;color:#94a3b8;">${new Date(l.createdAt).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
             </div><b>${say(l.amount)} ${/jeton/i.test(l.type) ? "🪙" : "❤️"}</b></div>`).join("")
@@ -68,7 +91,7 @@ function ac() {
 }
 
 function bagla() {
-    el("satisSheet").classList.remove("open");
+    el("satisSheet")?.classList.remove("open");
 }
 
 function sec(u) {
@@ -100,7 +123,7 @@ async function axtar() {
         tapilan.forEach(u => {
             const b = document.createElement("button");
             b.type = "button";
-            b.className = "settings-btn";
+            b.className = K.sec;
             b.style.cssText = "display:block;width:100%;margin-bottom:6px;padding:10px;";
             b.textContent = `${u.username} (ID ${kimlik(u)})`;
             b.onclick = () => sec(u);
@@ -126,7 +149,7 @@ async function gonder() {
         await runTransaction(fsdb, async (tx) => {
             const m = (await tx.get(menRef)).data();
             const h = await tx.get(hedefRef);
-            if (!m || !(m.satici === true || m.role === "dealer")) throw new Error("Satış paneliniz bağlanıb.");
+            if (!m || !satisIcazesi(m)) throw new Error("Satış paneliniz bağlanıb.");
             if (!h.exists()) throw new Error("Oyunçu tapılmadı.");
             const qalanJ = Number(m.satisJeton) || 0, qalanB = Number(m.satisBonus) || 0;
             if (jeton > qalanJ) throw new Error(`Satış balansında cəmi ${say(qalanJ)} jeton var.`);
@@ -158,7 +181,14 @@ if (sessiya && sessiya.docId) {
     qur();
     onSnapshot(doc(fsdb, "users", sessiya.docId), (s) => {
         men = s.data() || {};
-        const icaze = men.satici === true || men.role === "dealer";
+        if (panelYeri) {
+            if (men.role !== "mod") return;
+            balansYaz();
+            tarixce();
+            return;
+        }
+        // mod satışı Mod Panelindən edir, profildə ayrıca düymə çıxmır
+        const icaze = satisIcazesi(men) && men.role !== "mod";
         el("satisDuyme").style.display = icaze ? "block" : "none";
         if (icaze) balansYaz(); else bagla();
     });
