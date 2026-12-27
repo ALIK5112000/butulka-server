@@ -24,16 +24,16 @@ function ciz() {
     el("satisSiyahi").querySelectorAll("input").forEach(i => yazilan[i.id] = i.value);
     const aktiv = document.activeElement?.id;
 
-    const siyahi = users.filter(saticiMi);
+    const siyahi = users.filter(u => saticiMi(u) || u.role === "mod");   // modlara da balans göndərmək olur
     el("satisSiyahi").innerHTML = siyahi.length ? siyahi.map(u => `
         <div class="sub-box">
-            <div class="sub-title">🟢 ${esc(u.username)} · ID ${esc(kimlik(u))}</div>
+            <div class="sub-title">${u.role === "mod" ? "🟡 Mod" : "🟢"} ${esc(u.username)} · ID ${esc(kimlik(u))}</div>
             <div style="margin-bottom:8px;">Satış balansı: <b>${say(u.satisJeton)} 🪙</b> • <b>${say(u.satisBonus)} ❤️</b></div>
             <input type="number" min="1" class="inp" id="sj_${esc(u.docId)}" placeholder="Əlavə ediləcək jeton">
             <input type="number" min="1" class="inp" id="sb_${esc(u.docId)}" placeholder="Əlavə ediləcək bonus">
             <div class="g-2">
                 <button class="btn c-green" data-is="artir" data-uid="${esc(u.docId)}">➕ Balansı artır</button>
-                <button class="btn c-gray" data-is="al" data-uid="${esc(u.docId)}">Paneli al</button>
+                <button class="btn c-gray" data-is="${u.role === "mod" ? "sifir" : "al"}" data-uid="${esc(u.docId)}">${u.role === "mod" ? "Balansı sıfırla" : "Paneli al"}</button>
             </div>
         </div>`).join("") : '<div class="hint">Hələ satıcı yoxdur.</div>';
 
@@ -61,6 +61,15 @@ el("satisSiyahi").addEventListener("click", async (ev) => {
     if (!u) return;
     const sened = doc(fsdb, "users", u.docId);
 
+    if (b.dataset.is === "sifir") {
+        if (!confirm(`${u.username}: satış balansı sıfırlansın?`)) return;
+        try {
+            await updateDoc(sened, { satisJeton: 0, satisBonus: 0 });
+            window.modQeyd?.("satış balansını sıfırladı", u);
+        } catch (e) { alert("❌ Xəta: " + e.message); }
+        return;
+    }
+
     if (b.dataset.is === "al") {
         if (!confirm(`${u.username}: satış paneli alınsın? (qalan balans yadda qalır)`)) return;
         try {
@@ -77,7 +86,7 @@ el("satisSiyahi").addEventListener("click", async (ev) => {
     b.disabled = true;
     try {
         jInp.value = ""; bInp.value = "";
-        await updateDoc(sened, { satici: true, satisJeton: increment(jeton), satisBonus: increment(bonus) });
+        await updateDoc(sened, { ...(u.role === "mod" ? {} : { satici: true }), satisJeton: increment(jeton), satisBonus: increment(bonus) });
         window.modQeyd?.(`satış balansını artırdı (+${jeton} jeton, +${bonus} bonus)`, u);
         alert("✅ Satış balansı artırıldı.");
     } catch (e) {
