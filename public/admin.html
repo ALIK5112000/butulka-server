@@ -415,6 +415,15 @@
                 </div>
             </div>
 
+            <!-- HƏDİYYƏ GİZLƏTMƏ -->
+            <div class="acc-item" data-roles="admin" data-page="hgizli" data-group="İQTİSADİYYAT" data-icon="🙈" data-title="Hədiyyə gizlətmə">
+                <h2 class="page-head">🙈 Hədiyyə gizlətmə</h2>
+                <div class="acc-body">
+                    <p class="hint">Gizlədilən hədiyyə oyunda hədiyyə pəncərəsində görünmür.</p>
+                    <div id="gizliList">Yüklənir...</div>
+                </div>
+            </div>
+
             <!-- ROL LENTİ (kodu: js/core/admin-rollent.js) -->
             <div class="acc-item" data-roles="admin" data-page="rollent" data-group="MODERASİYA" data-icon="👑" data-title="Rol lenti">
                 <h2 class="page-head">👑 Rol lenti</h2>
@@ -907,8 +916,26 @@
                 (e) => { document.getElementById("onlineSay").textContent = "Xəta: " + e.message; });
         }
 
+        // HƏDİYYƏ GİZLƏTMƏ
+        let gizliHediyye = {};
+        function listenGizli() {
+        onValue(ref(rtdb, "sistem/hediyyeGizli"), (s) => {
+            gizliHediyye = s.val() || {};
+            document.getElementById("gizliList").innerHTML = HEDIYYE_KATALOQ.map(h => `
+                <div class="seat-row">
+                    <span style="display:flex;align-items:center;gap:8px;min-width:0;"><img src="${esc(h.sekil)}" alt="" loading="lazy" style="width:36px;height:36px;object-fit:contain;"><b>${esc(h.ad || h.id)}</b></span>
+                    <button type="button" class="btn ${gizliHediyye[h.id] ? "c-green" : "c-red"}" onclick="hediyyeGizlet('${esc(h.id)}')">${gizliHediyye[h.id] ? "Göstər" : "Gizlət"}</button>
+                </div>`).join("");
+        }, (e) => { document.getElementById("gizliList").textContent = "Xəta: " + e.message; });
+        }
+        window.hediyyeGizlet = async function(id) {
+            try { await set(ref(rtdb, `sistem/hediyyeGizli/${id}`), gizliHediyye[id] ? null : true); }
+            catch (e) { alert("Xəta: " + e.message); }
+        };
+
         // HƏDİYYƏ QİYMƏTLƏRİ
         function listenQiymet() {
+            listenGizli();
             onValue(ref(rtdb, "sistem/hediyyeQiymet"), (s) => {
                 const q = s.val() || {};
                 document.getElementById("qiymetList").innerHTML = HEDIYYE_KATALOQ.map(h => `
