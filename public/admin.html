@@ -485,6 +485,15 @@
                 </div>
             </div>
 
+            <!-- ÇOX HESAB -->
+            <div class="acc-item" data-roles="admin" data-page="coxhesab" data-group="MODERASİYA" data-icon="📱" data-title="Çox hesab yoxlaması">
+                <h2 class="page-head">📱 Çox hesab yoxlaması</h2>
+                <div class="acc-body">
+                    <p class="hint">Eyni telefon brauzerindən girilən hesablar. Ailə və ya dost telefonu da ola bilər, ona görə ban etməzdən əvvəl yoxlayın.</p>
+                    <div id="chList">Yüklənir...</div>
+                </div>
+            </div>
+
             <!-- ROL LENTİ (kodu: js/core/admin-rollent.js) -->
             <div class="acc-item" data-roles="admin" data-page="rollent" data-group="MODERASİYA" data-icon="👑" data-title="Rol lenti">
                 <h2 class="page-head">👑 Rol lenti</h2>
@@ -507,6 +516,12 @@
             <div class="acc-item" data-roles="admin" data-page="masalar" data-group="OYUN VƏ MASALAR" data-icon="🔒" data-title="Parollu masalar">
                 <h2 class="page-head">🔒 Parollu masalar</h2>
                 <div class="acc-body">
+                    <div class="sub-box">
+                        <div class="sub-title">Qiymət və müddət</div>
+                        <input type="number" id="mqQiymet" class="inp" min="1" placeholder="Qiymət (jeton)">
+                        <input type="number" id="mqGun" class="inp" min="1" max="365" placeholder="Müddət (gün)">
+                        <button type="button" class="btn c-green w-100" onclick="masaQiymetYaz()">Yadda saxla</button>
+                    </div>
                     <p class="hint">Oyunçuya pulsuz masa ver, müddətini uzat, parolunu dəyiş və ya masanı geri al. Parollar gizli saxlanır, köhnə parolu görmək olmur.</p>
                     <input type="text" id="pmKime" class="inp" placeholder="Oyunçunun ID-si və ya adı...">
                     <div class="g-2">
@@ -1164,6 +1179,33 @@
             catch (e) { alert("❌ Xəta: " + e.message); }
         };
 
+        // ÇOX HESAB: eyni cihaz nömrəsi olan hesablar (əlavə oxuma yoxdur, hazır siyahıdan)
+        window.addEventListener("oyuncular", (ev) => {
+            const cihazlar = new Map();
+            ev.detail.forEach(u => (u.cihazlar || []).forEach(c => cihazlar.set(c, [...(cihazlar.get(c) || []), u])));
+            const qruplar = [...cihazlar.values()].filter(q => q.length > 1).sort((a, b) => b.length - a.length);
+            document.getElementById("chList").innerHTML = qruplar.map(q => `<div class="sub-box">
+                <div class="sub-title">📱 Bir telefonda ${q.length} hesab</div>
+                ${q.map(u => `<div class="seat-row"><span><b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})</span><span>🪙 ${Number(u.jetons) || 0}</span></div>`).join("")}</div>`).join("")
+                || '<div class="hint">Hələ belə hesab tapılmayıb.</div>';
+        });
+
+        // MASA QİYMƏTİ
+        function listenMasaQiymet() {
+            onValue(ref(rtdb, "sistem/masaQiymet"), (s) => {
+                const x = s.val() || {};
+                document.getElementById("mqQiymet").value = x.qiymet || 5000;
+                document.getElementById("mqGun").value = x.gun || 30;
+            }, (e) => console.warn(e));
+        }
+        window.masaQiymetYaz = async function() {
+            const qiymet = Number(document.getElementById("mqQiymet").value);
+            const gun = Number(document.getElementById("mqGun").value);
+            if (!Number.isInteger(qiymet) || qiymet < 1 || !Number.isInteger(gun) || gun < 1 || gun > 365) return alert("Qiymət və günü düzgün yazın.");
+            try { await set(ref(rtdb, "sistem/masaQiymet"), { qiymet, gun }); alert("✅ Yadda saxlanıldı."); }
+            catch (e) { alert("Xəta: " + e.message); }
+        };
+
         // HƏDİYYƏ GİZLƏTMƏ
         let gizliHediyye = {};
         function listenTetbiq() {
@@ -1212,6 +1254,7 @@
         // HƏDİYYƏ QİYMƏTLƏRİ
         function listenQiymet() {
             listenGizli();
+            listenMasaQiymet();
             listenElaqe();
             listenTetbiq();
             onValue(ref(rtdb, "sistem/hediyyeQiymet"), (s) => {
