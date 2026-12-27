@@ -282,7 +282,7 @@
                     <input type="text" id="banAxtar" class="inp" placeholder="Oyunçunun adını və ya ID-sini yazın" oninput="renderBan()">
                     <div id="banNetice"></div>
                     <div id="banKart"></div>
-                    <h3 id="banSay">Ban arxivi</h3>
+                    <h3 id="banSay">Banlanan oyunçular</h3>
                     <div id="banList"></div>
                 </div>
             </div>
@@ -491,6 +491,36 @@
                 <div class="acc-body">
                     <p class="hint">Eyni telefon brauzerindən girilən hesablar. Ailə və ya dost telefonu da ola bilər, ona görə ban etməzdən əvvəl yoxlayın.</p>
                     <div id="chList">Yüklənir...</div>
+                </div>
+            </div>
+
+            <!-- SATICILAR -->
+            <div class="acc-item" data-roles="admin" data-page="saticilar" data-group="İQTİSADİYYAT" data-icon="🛒" data-title="Satıcılar">
+                <h2 class="page-head">🛒 Satıcılar</h2>
+                <div class="acc-body">
+                    <p class="hint">Satıcı linki açıb öz hesabı ilə daxil olur və oyunçulara göndəriş edir. Linkin özü icazə vermir.</p>
+                    <button type="button" class="btn c-blue w-100" onclick="stLink()">🔗 Satıcı linkini kopyala</button>
+                    <input type="text" id="stAxtar" class="inp" style="margin-top:10px;" placeholder="Yeni satıcının adı və ya ID-si" oninput="stCiz()">
+                    <div id="stNetice"></div>
+                    <h3 id="stSay">Satıcılar</h3>
+                    <div id="stList"></div>
+                </div>
+            </div>
+
+            <!-- AZN MAĞAZASI -->
+            <div class="acc-item" data-roles="admin" data-page="azn" data-group="İQTİSADİYYAT" data-icon="💳" data-title="AZN mağazası">
+                <h2 class="page-head">💳 AZN mağazası</h2>
+                <div class="acc-body">
+                    <p class="hint">Solda jeton sayı, sağda qiymət (AZN). Boş sətir göstərilmir. Sifariş üçün “Admin əlaqələri”ndə WhatsApp yazın.</p>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ0" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA0" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ1" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA1" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ2" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA2" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ3" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA3" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ4" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA4" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ5" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA5" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ6" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA6" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <div style="display:flex;gap:6px;"><input type="number" id="azJ7" class="inp" min="1" placeholder="Jeton"><input type="number" id="azA7" class="inp" min="0.1" step="0.01" placeholder="AZN"></div>
+                    <button type="button" class="btn c-green w-100" onclick="aznYaz()">Yadda saxla</button>
                 </div>
             </div>
 
@@ -1046,10 +1076,10 @@
             const tapilan = q ? allUsers.filter(u => [u.username, u.id, u.customId].some(v => String(v ?? "").toLowerCase().includes(q))).slice(0, 20) : [];
             document.getElementById("banNetice").innerHTML = tapilan.map(u => setir(u, isBanned(u) ? banHali(u) : "", sec(u))).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
             const banlilar = allUsers.filter(isBanned).sort((x, y) => (y.banQeyd?.vaxt || 0) - (x.banQeyd?.vaxt || 0));
-            document.getElementById("banSay").textContent = `Ban arxivi (${banlilar.length})`;
+            document.getElementById("banSay").textContent = `Banlanan oyunçular (${banlilar.length})`;
             document.getElementById("banList").innerHTML = banlilar.map(u => {
                 const b = u.banQeyd;
-                const alt = banHali(u) + (b ? `<br>${new Date(b.vaxt).toLocaleString("az-AZ")} · ${esc(b.kim)}${b.sebeb ? " · " + esc(b.sebeb) : ""}` : "");
+                const alt = banHali(u) + (b ? `<br>👮 Banlayan: <b>${esc(b.kim)}</b><br>🕒 ${new Date(b.vaxt).toLocaleString("az-AZ")}${b.sebeb ? "<br>✏️ " + esc(b.sebeb) : ""}` : "<br>👮 Banlayan: qeyd olunmayıb");
                 return setir(u, alt, `<button class="btn c-green" data-uid="${esc(u.docId)}" onclick="banSec(this.dataset.uid);banEmel('banac',0)">Banı aç</button>`);
             }).join("") || '<div class="hint">Banlı oyunçu yoxdur.</div>';
             banKartCiz();
@@ -1206,6 +1236,38 @@
             catch (e) { alert("Xəta: " + e.message); }
         };
 
+        // SATICILAR (role: "dealer")
+        window.stCiz = function() {
+            const q = document.getElementById("stAxtar").value.trim().toLowerCase();
+            const setir = (u) => `<div class="seat-row"><span><b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})</span>
+                <button type="button" class="btn ${u.role === "dealer" ? "c-red" : "c-green"}" data-uid="${esc(u.docId)}" onclick="stDeyis(this.dataset.uid)">${u.role === "dealer" ? "Çıxar" : "Satıcı et"}</button></div>`;
+            const tapilan = q ? allUsers.filter(u => u.role !== "dealer" && u.role !== "admin" && u.docId !== MAIN_ADMIN_DOC && [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15) : [];
+            document.getElementById("stNetice").innerHTML = tapilan.map(setir).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
+            const saticilar = allUsers.filter(u => u.role === "dealer");
+            document.getElementById("stSay").textContent = `Satıcılar (${saticilar.length})`;
+            document.getElementById("stList").innerHTML = saticilar.map(setir).join("") || '<div class="hint">Hələ satıcı yoxdur.</div>';
+        };
+        window.addEventListener("oyuncular", () => window.stCiz());
+        window.stDeyis = async function(uid) {
+            const u = allUsers.find(x => x.docId === uid);
+            if (!u || myRole !== "admin") return;
+            const cixar = u.role === "dealer";
+            const evvelki = { adminka: "Adminka", mod: "Moderator" }[u.role];
+            if (!confirm(cixar ? `${u.username} satıcılıqdan çıxarılsın?` : `${u.username} satıcı edilsin?${evvelki ? ` Hazırkı ${evvelki} rütbəsi ləğv olunacaq.` : ""}`)) return;
+            const rol = cixar ? "user" : "dealer";
+            try {
+                await updateDoc(doc(fsdb, "users", uid), { role: rol, isAdmin: false, ruhIcaze: false });
+                window.modQeyd?.(cixar ? "satıcılıqdan çıxardı" : "satıcı etdi", u);
+                document.getElementById("stAxtar").value = "";
+                window.stCiz();
+            } catch (e) { alert("❌ Xəta: " + e.message); }
+        };
+        window.stLink = async function() {
+            const link = new URL("admin.html", location.href.split("#")[0]).href;
+            try { await navigator.clipboard.writeText(link); alert("✅ Link kopyalandı:\n" + link); }
+            catch (e) { prompt("Linki kopyalayın:", link); }
+        };
+
         // HƏDİYYƏ GİZLƏTMƏ
         let gizliHediyye = {};
         function listenTetbiq() {
@@ -1236,6 +1298,31 @@
             catch (e) { alert("Xəta: " + e.message); }
         };
 
+        // AZN MAĞAZASI
+        const AZN_ILKIN = [[1000, 5], [3000, 10], [5000, 15], [11000, 25], [23000, 50], [50000, 100]];
+        function listenAzn() {
+            onValue(ref(rtdb, "sistem/aznPaketler"), (s) => {
+                const v = s.val() ? Object.values(s.val()) : AZN_ILKIN.map(([jeton, azn]) => ({ jeton, azn }));
+                for (let i = 0; i < 8; i++) {
+                    document.getElementById("azJ" + i).value = v[i]?.jeton || "";
+                    document.getElementById("azA" + i).value = v[i]?.azn || "";
+                }
+            }, (e) => console.warn(e));
+        }
+        window.aznYaz = async function() {
+            const paketler = [];
+            for (let i = 0; i < 8; i++) {
+                const jeton = Number(document.getElementById("azJ" + i).value);
+                const azn = Number(document.getElementById("azA" + i).value);
+                if (!jeton && !azn) continue;
+                if (!Number.isInteger(jeton) || jeton < 1 || !(azn > 0)) return alert(`${i + 1}-ci sətirdə jeton və qiyməti düzgün yazın.`);
+                paketler.push({ jeton, azn });
+            }
+            if (!paketler.length) return alert("Ən azı bir paket yazın.");
+            try { await set(ref(rtdb, "sistem/aznPaketler"), paketler); alert("✅ Yadda saxlanıldı."); }
+            catch (e) { alert("Xəta: " + e.message); }
+        };
+
         function listenGizli() {
         onValue(ref(rtdb, "sistem/hediyyeGizli"), (s) => {
             gizliHediyye = s.val() || {};
@@ -1254,6 +1341,7 @@
         // HƏDİYYƏ QİYMƏTLƏRİ
         function listenQiymet() {
             listenGizli();
+            listenAzn();
             listenMasaQiymet();
             listenElaqe();
             listenTetbiq();
@@ -1507,7 +1595,7 @@
             const u = findUser(document.getElementById("banIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
-            await updateDoc(doc(fsdb, "users", u.docId), status ? { banned: true } : { banned: false, blockedUntil: 0 });
+            await updateDoc(doc(fsdb, "users", u.docId), status ? { banned: true, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb: "" } } : { banned: false, blockedUntil: 0, banQeyd: null });
             window.modQeyd?.(status ? "daimi ban etdi" : "banı açdı", u);
             alert(status ? `🚫 ${u.username} ban olundu!` : `✅ ${u.username} banı açıldı!`);
         };
@@ -1516,7 +1604,7 @@
             const u = findUser(document.getElementById("banIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
-            await updateDoc(doc(fsdb, "users", u.docId), { blockedUntil: Date.now() + days * 86400000 });
+            await updateDoc(doc(fsdb, "users", u.docId), { blockedUntil: Date.now() + days * 86400000, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb: "" } });
             window.modQeyd?.(days + " günlük ban etdi", u);
             alert(`🚫 ${u.username} ${days} günlük ban olundu!`);
         };
