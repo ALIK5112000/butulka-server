@@ -841,6 +841,7 @@ export async function masadanCix() {
   } catch (_) {}
 }
 window.masadanCix = masadanCix;
+window.tesadufiMasaSec = () => tesadufiMasaSec();
 
 document.addEventListener("click", (e) => {
   if (!(e.target.closest && e.target.closest("#cixisBtn"))) return;

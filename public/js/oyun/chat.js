@@ -136,15 +136,32 @@ function susMetni(bitir) {
   return "Susdurulmusunuz. Qalan vaxt: " + hisse.filter(([n]) => n).map(([n, ad]) => n + " " + ad).join(" ");
 }
 
-// Admin tərəfindən masadan atılma (Kick) dinləyicisi
+// Admin tərəfindən masadan atılma (Kick): oyunçu təsadüfi başqa masada boş yerə düşür
+function agBildiris(metn) {
+  const d = document.createElement("div");
+  d.textContent = metn;
+  d.style.cssText = "position:fixed;left:50%;bottom:26vw;transform:translateX(-50%);width:max-content;max-width:86vw;box-sizing:border-box;background:#eef1fc;color:#000;padding:4vw 7vw;border-radius:12vw;font-size:4.4vw;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 2vw 6vw rgba(0,0,0,.35);z-index:2147483647;pointer-events:none";
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 4000);
+}
+
+// yeni masaya düşəndən sonra bildirişi göstər
+if (sessionStorage.getItem("adminAtdi")) {
+  sessionStorage.removeItem("adminAtdi");
+  setTimeout(() => agBildiris("Admin tərəfindən masadan çıxarıldınız"), 800);
+}
+
 if (cari && cari.docId) {
+  let ilkKick = true;   // köhnə qeydə reaksiya vermirik (telefonun saatından asılı deyil)
   onValue(ref(rtdb, `sistem/kick/${cari.docId}`), async (s) => {
-    if (s.exists() && s.val() > Date.now() - 10000) {
-      window.__masaCixir = true;
-      await Promise.race([window.masadanCix?.(), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
-      alert("Admin tərəfindən masadan çıxarıldınız!");
-      location.href = "profil.html";
-    }
+    if (ilkKick) { ilkKick = false; return; }
+    if (!s.exists()) return;
+    window.__masaCixir = true;
+    await Promise.race([window.masadanCix?.(), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+    const n = await window.tesadufiMasaSec?.().catch(() => null);
+    if (n) sessionStorage.removeItem(`sonYer_${n}_${cari.docId}`);   // yer də təsadüfi olsun
+    sessionStorage.setItem("adminAtdi", "1");
+    location.replace(n ? "oyun.html?masa=" + n : "oyun.html");
   });
 }
 
