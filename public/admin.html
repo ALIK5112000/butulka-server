@@ -350,16 +350,6 @@
                 </div>
             </div>
 
-            <!-- 9. PROFİLSİZ "ADMIN" ADIYLA BÜTÜN MASALARA YAZ -->
-            <div class="acc-item" data-roles="admin,adminka" data-page="broadcast" data-group="OYUN VƏ MASALAR" data-icon="📢" data-title="Bütün masalara mesaj">
-                <h2 class="page-head">📢 Bütün masalara mesaj</h2>
-                <div class="acc-body">
-                    <p class="hint">Profil görünmədən yalnız <b>🛡️ Admin</b> adıyla oyundakı bütün masaların çatına real vaxtda mesaj göndərir.</p>
-                    <input type="text" id="adminGlobalMsgInp" class="inp" placeholder="Bütün masalara gedəcək mesaj...">
-                    <button class="btn c-blue w-100" onclick="sendGlobalAdminChat()">📢 Bütün Masalara Göndər</button>
-                </div>
-            </div>
-
             <!-- MASA ELANI (kodu: js/core/admin-elan.js) -->
             <div class="acc-item" data-roles="admin" data-page="elan" data-group="OYUN VƏ MASALAR" data-icon="📌" data-title="Masa elanı">
                 <h2 class="page-head">📌 Masa elanı</h2>
@@ -403,18 +393,6 @@
                 </div>
             </div>
 
-            <!-- ID DƏYİŞ -->
-            <div class="acc-item" data-roles="admin" data-page="iddeyis" data-group="MODERASİYA" data-icon="🆔" data-title="ID dəyiş">
-                <h2 class="page-head">🆔 ID dəyiş</h2>
-                <div class="acc-body">
-                    <input type="text" id="idpKohne" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="idAxtar()">
-                    <div id="idpNetice"></div>
-                    <div id="idpSecilen" class="hint">Oyunçu seçilməyib.</div>
-                    <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
-                    <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">Dəyiş</button>
-                </div>
-            </div>
-
             <!-- HƏDİYYƏ GİZLƏTMƏ -->
             <div class="acc-item" data-roles="admin" data-page="hgizli" data-group="İQTİSADİYYAT" data-icon="🙈" data-title="Hədiyyə gizlətmə">
                 <h2 class="page-head">🙈 Hədiyyə gizlətmə</h2>
@@ -430,33 +408,56 @@
                 <div class="acc-body"><div id="statBox">Yüklənir...</div></div>
             </div>
 
-            <!-- AD VƏ ŞƏKİL TƏMİZLƏMƏ -->
-            <div class="acc-item" data-roles="admin" data-page="temizle" data-group="MODERASİYA" data-icon="🧹" data-title="Ad və şəkil təmizləmə">
-                <h2 class="page-head">🧹 Ad və şəkil təmizləmə</h2>
+            <!-- SATICI HESABATI -->
+            <div class="acc-item" data-roles="admin" data-page="satici" data-group="İQTİSADİYYAT" data-icon="🧾" data-title="Satıcı hesabatı">
+                <h2 class="page-head">🧾 Satıcı hesabatı</h2>
                 <div class="acc-body">
-                    <input type="text" id="tmAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="tmTap()">
-                    <div id="tmNetice"></div>
-                    <div id="tmSecilen" class="hint">Oyunçu seçilməyib.</div>
-                    <input type="text" id="tmAd" class="inp" maxlength="20" placeholder="Yeni ad">
-                    <button type="button" class="btn c-blue w-100" onclick="tmAdDeyis()">Adı dəyiş</button>
-                    <button type="button" class="btn c-red w-100" style="margin-top:7px;" onclick="tmSekilSil()">Profil şəklini sil</button>
+                    <select id="shGun" class="inp">
+                        <option value="1">Bu gün</option>
+                        <option value="7">Son 7 gün</option>
+                        <option value="30">Son 30 gün</option>
+                        <option value="0">Bütün vaxt</option>
+                    </select>
+                    <button type="button" class="btn c-blue w-100" onclick="saticiHesabati()">Hesabatı göstər</button>
+                    <div id="shNetice"></div>
                 </div>
             </div>
 
-            <!-- REYTİNQ SIFIRLAMA -->
-            <div class="acc-item" data-roles="admin" data-page="sifirla" data-group="MODERASİYA" data-icon="♻️" data-title="Reytinq sıfırlama">
-                <h2 class="page-head">♻️ Reytinq sıfırlama</h2>
+            <!-- ADMİN JURNALI -->
+            <div class="acc-item" data-roles="admin" data-page="jurnal" data-group="MODERASİYA" data-icon="📒" data-title="Admin jurnalı">
+                <h2 class="page-head">📒 Admin jurnalı</h2>
                 <div class="acc-body">
-                    <p class="hint">Seçilən reytinqdə bütün oyunçuların xalı 0 olur. Sonuncu sıfırlamanı geri qaytarmaq olar.</p>
-                    <select id="sfNov" class="inp">
-                        <option value="kisses">💋 Öpüş</option>
-                        <option value="music">🎵 Mahnı</option>
-                        <option value="smiles">😄 Smaylik</option>
-                        <option value="gifts">👑 Hədiyyə</option>
-                        <option value="cutUrek">💞 Cütlük</option>
-                    </select>
-                    <button type="button" class="btn c-red w-100" onclick="reytinqSifirla()">Sıfırla</button>
-                    <button type="button" class="btn c-gray w-100" style="margin-top:7px;" onclick="reytinqQaytar()">↩️ Geri qaytar</button>
+                    <p class="hint">Son 100 əməliyyat, ən yenisi yuxarıda.</p>
+                    <button type="button" class="btn c-blue w-100" onclick="jurnalYukle()">Jurnalı göstər / yenilə</button>
+                    <div id="jrList"></div>
+                </div>
+            </div>
+
+            <!-- OYUNÇU ƏMƏLİYYATLARI -->
+            <div class="acc-item" data-roles="admin" data-page="emeliyyat" data-group="OYUNÇULAR" data-icon="🛠️" data-title="Oyunçu əməliyyatları">
+                <h2 class="page-head">🛠️ Oyunçu əməliyyatları</h2>
+                <div class="acc-body">
+                    <input type="text" id="opAxtar" class="inp" placeholder="Oyunçunun adı və ya ID-si" oninput="opTap()">
+                    <div id="opNetice"></div>
+                    <div id="opKart" class="hint">Oyunçu seçilməyib.</div>
+
+                    <h3>🆔 ID dəyiş</h3>
+                    <input type="text" id="idpYeni" class="inp" placeholder="Yeni ID nömrəsi və ya ad">
+                    <button type="button" class="btn c-blue w-100" onclick="idBolmesindenDeyis()">ID-ni dəyiş</button>
+
+                    <h3>🧹 Ad və şəkil</h3>
+                    <input type="text" id="tmAd" class="inp" maxlength="20" placeholder="Yeni ad">
+                    <button type="button" class="btn c-blue w-100" onclick="tmAdDeyis()">Adı dəyiş</button>
+                    <button type="button" class="btn c-red w-100" style="margin-top:7px;" onclick="tmSekilSil()">Profil şəklini sil</button>
+
+                    <h3>➖ Balansdan çıxmaq</h3>
+                    <select id="bcNov" class="inp"><option value="jetons">🪙 Jeton</option><option value="hearts">❤️ Ürək</option></select>
+                    <input type="number" id="bcMiqdar" class="inp" min="1" placeholder="Çıxılacaq miqdar">
+                    <button type="button" class="btn c-red w-100" onclick="bcCix()">Balansdan çıx</button>
+
+                    <h3>⚠️ Xəbərdarlıq</h3>
+                    <input type="text" id="xbMetn" class="inp" maxlength="300" placeholder="Xəbərdarlıq mətni">
+                    <button type="button" class="btn c-yellow w-100" onclick="xbGonder()">Xəbərdarlıq göndər</button>
                 </div>
             </div>
 
@@ -582,7 +583,7 @@
     <script type="module">
         import { rtdb, fsdb } from "./js/core/firebase.js";
         import { ref, set, push, remove, onValue, get, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-        import { collection, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, query, orderBy, limit, increment, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, onSnapshot, query, where, orderBy, limit, increment, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         import { LENT_STILLER, lentHtml } from "./js/oyun/lent-stiller.js";
         import { HEDIYYE_KATALOQ } from "./js/oyun/hediyye/kataloq.js";
 
@@ -788,6 +789,90 @@
             alert(`✅ ${u.username} hesabına ${amount} ${label} göndərildi!`);
         };
 
+        // SATICI HESABATI: transfer_logs qeydləri göndərənə görə toplanır
+        window.saticiHesabati = async function() {
+            const box = document.getElementById("shNetice");
+            const gun = Number(document.getElementById("shGun").value);
+            const baslangic = gun ? new Date().setHours(0, 0, 0, 0) - (gun - 1) * 86400000 : 0;
+            box.textContent = "Yüklənir...";
+            try {
+                const snap = await getDocs(query(collection(fsdb, "transfer_logs"), where("createdAt", ">=", baslangic)));
+                const cem = {};
+                snap.forEach(d => {
+                    const l = d.data();
+                    if (l.fromRole === "admin") return;
+                    const s = cem[l.fromName] || (cem[l.fromName] = { say: 0, novler: {} });
+                    s.say++;
+                    s.novler[l.type] = (s.novler[l.type] || 0) + (Number(l.amount) || 0);
+                });
+                box.innerHTML = Object.entries(cem).sort((x, y) => y[1].say - x[1].say).map(([ad, s]) => `
+                    <div class="seat-row"><span><b>${esc(ad)}</b><div class="hint" style="margin:0;">${s.say} göndəriş</div></span>
+                    <span style="text-align:right;">${Object.entries(s.novler).map(([n, m]) => `${esc(n)}: <b>${m.toLocaleString("az-AZ")}</b>`).join("<br>")}</span></div>`).join("")
+                    || '<div class="hint">Bu müddətdə satıcı göndərişi yoxdur.</div>';
+            } catch (e) { box.textContent = "❌ Xəta: " + e.message; }
+        };
+
+        // BALANSDAN ÇIXMAQ
+        window.bcCix = async function() {
+            if (myRole !== "admin") return;
+            const u = allUsers.find(x => x.docId === bcSecim);
+            if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
+            const f = document.getElementById("bcNov").value;
+            const ad = f === "jetons" ? "Jeton" : "Ürək";
+            const miqdar = Number(document.getElementById("bcMiqdar").value);
+            if (!Number.isInteger(miqdar) || miqdar < 1) return alert("Düzgün miqdar yazın!");
+            if (!confirm(`${u.username}: ${miqdar} ${ad} balansdan çıxılsın?`)) return;
+            const ref_ = doc(fsdb, "users", u.docId);
+            let yeni;
+            try {
+                await runTransaction(fsdb, async (tx) => {
+                    const d = (await tx.get(ref_)).data();
+                    const balans = Number(d && d[f]) || 0;
+                    if (miqdar > balans) throw new Error(`Balansda cəmi ${balans} ${ad} var.`);
+                    yeni = { ...u, jetons: d.jetons, hearts: d.hearts, [f]: balans - miqdar };
+                    tx.update(ref_, { [f]: balans - miqdar });
+                });
+            } catch (e) { return alert("❌ " + e.message); }
+            window.modQeyd?.(`balansdan ${miqdar} ${ad} çıxdı`, u);
+            document.getElementById("bcMiqdar").value = "";
+            bcYaz(yeni);
+            try {
+                await addDoc(collection(fsdb, "transfer_logs"), {
+                    fromName: me.username, fromRole: myRole,
+                    toName: u.username, toId: u.customId || u.id,
+                    type: ad, amount: -miqdar, createdAt: Date.now()
+                });
+            } catch (e) { console.warn(e); }
+            alert(`✅ ${miqdar} ${ad} çıxıldı.`);
+        };
+
+        // XƏBƏRDARLIQ
+        window.xbGonder = async function() {
+            const u = allUsers.find(x => x.docId === xbSecim);
+            if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
+            const metn = document.getElementById("xbMetn").value.trim();
+            if (!metn) return alert("Mətn yazın!");
+            try {
+                await updateDoc(doc(fsdb, "users", u.docId), { xeberdarliq: { metn, vaxt: Date.now() }, xeberdarliqSay: increment(1) });
+                window.modQeyd?.("xəbərdarlıq göndərdi: " + metn, u);
+                document.getElementById("xbMetn").value = "";
+                alert(`✅ ${u.username} üçün xəbərdarlıq göndərildi.`);
+            } catch (e) { alert("❌ Xəta: " + e.message); }
+        };
+
+        // ADMİN JURNALI (ruh_log: panel və gizli rejim əməliyyatları)
+        window.jurnalYukle = async function() {
+            const box = document.getElementById("jrList");
+            box.textContent = "Yüklənir...";
+            try {
+                const snap = await getDocs(query(collection(fsdb, "ruh_log"), orderBy("vaxt", "desc"), limit(100)));
+                box.innerHTML = snap.docs.map(d => {
+                    const l = d.data();
+                    return `<div class="log-row">[${esc(new Date(l.vaxt).toLocaleString("az-AZ"))}] <b>${esc(l.kim)}</b>: ${esc(l.is)}${l.kime ? ` ➔ <b>${esc(l.kime)}</b>` : ""}</div>`;
+                }).join("") || '<div class="hint">Jurnal boşdur.</div>';
+            } catch (e) { box.textContent = "❌ Xəta: " + e.message; }
+        };
+
         function listenLogs() {
             const q = query(collection(fsdb, "transfer_logs"), orderBy("createdAt", "desc"), limit(30));
             onSnapshot(q, (snap) => {
@@ -797,7 +882,7 @@
                 snap.forEach(d => {
                     const l = d.data();
                     const dt = new Date(l.createdAt).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
-                    html += `<div class="log-row">[${dt}] <b>${esc(l.fromName)}</b> (${esc(l.fromRole)}) ➔ <b>${esc(l.toName)}</b> (ID:${esc(l.toId)}): <b>+${l.amount} ${l.type}</b></div>`;
+                    html += `<div class="log-row">[${dt}] <b>${esc(l.fromName)}</b> (${esc(l.fromRole)}) ➔ <b>${esc(l.toName)}</b> (ID:${esc(l.toId)}): <b>${l.amount > 0 ? "+" : ""}${l.amount} ${l.type}</b></div>`;
                 });
                 box.innerHTML = html;
             });
@@ -975,29 +1060,9 @@
         });
 
         // AD VƏ ŞƏKİL TƏMİZLƏMƏ
-        let tmSecim = null;
-        const tmYaz = (u) => {
-            document.getElementById("tmSecilen").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br><img src="${esc(u.avatar || "images/avatar/nophoto.svg")}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;">`;
-        };
-        window.tmTap = function() {
-            const q = document.getElementById("tmAxtar").value.trim().toLowerCase();
-            const box = document.getElementById("tmNetice");
-            tmSecim = null;
-            document.getElementById("tmSecilen").textContent = "Oyunçu seçilməyib.";
-            box.replaceChildren();
-            if (!q) return;
-            allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15).forEach(u => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "btn c-blue w-100";
-                b.style.marginBottom = "6px";
-                b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
-                b.onclick = () => { tmSecim = u.docId; box.replaceChildren(); tmYaz(u); };
-                box.appendChild(b);
-            });
-        };
         async function tmSaxla(u, deyisiklik) {
             await updateDoc(doc(fsdb, "users", u.docId), deyisiklik);
+            window.modQeyd?.("avatar" in deyisiklik ? "profil şəklini sildi" : "adı dəyişdi → " + deyisiklik.username, u);
             tmYaz({ ...u, ...deyisiklik });
             try {   // masada oturubsa, orada da yenilənsin
                 const masalar = (await get(ref(rtdb, "masalar"))).val() || {};
@@ -1022,40 +1087,6 @@
             if (!confirm(`${u.username}: profil şəkli silinsin?`)) return;
             try { await tmSaxla(u, { avatar: "" }); alert("✅ Şəkil silindi."); }
             catch (e) { alert("❌ Xəta: " + e.message); }
-        };
-
-        // REYTİNQ SIFIRLAMA (köhnə xal users.reytinqEvvelki içində saxlanılır)
-        const sfAd = () => document.getElementById("sfNov").selectedOptions[0].textContent;
-        const sfSaved = { kisses: "kisses", music: "music", smiles: "smiles" };
-        async function sfYaz(siyahi, deyisiklik) {
-            for (let i = 0; i < siyahi.length; i += 400) {   // Firestore bir paketdə 500-dən çox yazı qəbul etmir
-                const batch = writeBatch(fsdb);
-                siyahi.slice(i, i + 400).forEach(u => batch.update(doc(fsdb, "users", u.docId), deyisiklik(u)));
-                await batch.commit();
-            }
-        }
-        // dondurulmuş oyunçunun əsl xalı saved_ sahəsindədir
-        const sfDonub = (u, f) => sfSaved[f] && Number(u["freeze_" + f]) > 0;
-        window.reytinqSifirla = async function() {
-            const f = document.getElementById("sfNov").value;
-            if (!allUsers.length) return alert("Oyunçular hələ yüklənməyib.");
-            if (prompt(`${sfAd()} reytinqi HAMI üçün sıfırlanacaq. Əvvəlki sıfırlamanın ehtiyatı əvəz olunacaq.\nTəsdiq üçün SIFIRLA yazın:`) !== "SIFIRLA") return;
-            try {
-                await sfYaz(allUsers, u => sfDonub(u, f)
-                    ? { [`reytinqEvvelki.${f}`]: Number(u["saved_" + f]) || 0, ["saved_" + f]: 0, [f]: 0 }
-                    : { [`reytinqEvvelki.${f}`]: Number(u[f]) || 0, [f]: 0 });
-                alert("✅ Sıfırlandı.");
-            } catch (e) { alert("❌ Xəta (bir hissəsi yazılmış ola bilər): " + e.message); }
-        };
-        window.reytinqQaytar = async function() {
-            const f = document.getElementById("sfNov").value;
-            const siyahi = allUsers.filter(u => u.reytinqEvvelki && u.reytinqEvvelki[f] != null);
-            if (!siyahi.length) return alert("Bu reytinq üçün ehtiyat yoxdur.");
-            if (!confirm(`${sfAd()}: köhnə xallar geri qaytarılsın?`)) return;
-            try {
-                await sfYaz(siyahi, u => ({ [sfDonub(u, f) ? "saved_" + f : f]: increment(u.reytinqEvvelki[f]), [`reytinqEvvelki.${f}`]: null }));
-                alert("✅ Geri qaytarıldı.");
-            } catch (e) { alert("❌ Xəta: " + e.message); }
         };
 
         // HƏDİYYƏ GİZLƏTMƏ
@@ -1233,13 +1264,19 @@
             }
         };
 
-        // "ID dəyiş" bölməsi: ad və ya ID ilə axtar, seç, dəyiş
-        let idpSecim = null;
-        window.idAxtar = function() {
-            const q = document.getElementById("idpKohne").value.trim().toLowerCase();
-            const box = document.getElementById("idpNetice");
-            idpSecim = null;
-            document.getElementById("idpSecilen").textContent = "Oyunçu seçilməyib.";
+        // OYUNÇU ƏMƏLİYYATLARI: bir axtarış, bir seçim
+        let idpSecim = null, tmSecim = null, bcSecim = null, xbSecim = null;
+        const opSec = (id) => { idpSecim = tmSecim = bcSecim = xbSecim = id; };
+        const opYaz = (u) => {
+            document.getElementById("opKart").innerHTML = `✅ Seçildi: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})<br><img src="${esc(u.avatar || "images/avatar/nophoto.svg")}" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:12px;"><br>🪙 ${Number(u.jetons) || 0} • ❤️ ${Number(u.hearts) || 0} • ⚠️ ${Number(u.xeberdarliqSay) || 0}`;
+        };
+        const tmYaz = opYaz, bcYaz = opYaz;
+        window.opTap = function() {
+            const q = document.getElementById("opAxtar").value.trim().toLowerCase();
+            const box = document.getElementById("opNetice");
+            opSec(null);
+            document.getElementById("opKart").textContent = "Oyunçu seçilməyib.";
+            ["idpYeni", "tmAd", "bcMiqdar", "xbMetn"].forEach(id => document.getElementById(id).value = "");
             box.replaceChildren();
             if (!q) return;
             const tapilan = allUsers.filter(u => [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15);
@@ -1250,14 +1287,14 @@
                 b.className = "btn c-blue w-100";
                 b.style.marginBottom = "6px";
                 b.textContent = `${u.username} (ID: ${u.customId || u.id})`;
-                b.onclick = () => {
-                    idpSecim = u.docId;
-                    box.replaceChildren();
-                    document.getElementById("idpSecilen").textContent = `✅ Seçildi: ${u.username} (ID: ${u.customId || u.id})`;
-                };
+                b.onclick = () => { opSec(u.docId); box.replaceChildren(); opYaz(u); };
                 box.appendChild(b);
             });
         };
+        window.addEventListener("oyuncular", (ev) => {
+            const u = ev.detail.find(x => x.docId === idpSecim);
+            if (u) opYaz(u);
+        });
         window.idBolmesindenDeyis = async function() {
             const u = allUsers.find(x => x.docId === idpSecim);
             if (!u) return alert("Əvvəlcə siyahıdan oyunçunu seçin!");
@@ -1297,6 +1334,7 @@
                 }
 
                 await updateDoc(doc(fsdb, "users", u.docId), payload);
+                window.modQeyd?.(`ID dəyişdi (${u.customId || u.id} → ${newVal})`, u);
 
                 try {
                     const mSnap = await get(ref(rtdb, "masalar"));
@@ -1396,22 +1434,7 @@
         };
 
         // 9. PROFİLSİZ "ADMIN" ADIYLA BÜTÜN MASALARA YAZ
-        window.sendGlobalAdminChat = async function() {
-            const text = document.getElementById("adminGlobalMsgInp").value.trim();
-            if (!text) return alert("Mesaj yazın!");
-            const mSnap = await get(ref(rtdb, "masalar"));
-            const masalar = mSnap.val() || { "511": true };
-            for (const mNo of Object.keys(masalar)) {
-                await push(ref(rtdb, `masalar/${mNo}/chat`), {
-                    isAdminBroadcast: true,
-                    ad: "Admin",
-                    metn: text,
-                    vaxt: serverTimestamp()
-                });
-            }
-            document.getElementById("adminGlobalMsgInp").value = "";
-            alert("📢 Profilsiz Admin mesajı bütün masalara göndərildi!");
-        };
+
 
         // 11. OYUNÇU MESAJLARI
         const NOFOTO = "images/avatar/nophoto.svg";
