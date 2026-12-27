@@ -15,8 +15,8 @@ function goster(sahe, say) {
     const n = NOVLER[sahe];
     const el = document.createElement("div");
     el.setAttribute("role", "status");
-    el.style.cssText = "position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:2147483647;box-sizing:border-box;width:max-content;max-width:88vw;padding:14px 30px;border-radius:999px;background:#eef0fd;color:#0b0d14;font:800 17px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;";
-    el.innerHTML = `<div>🎁 ${n.ad}: +${say} <img src="${n.ikon}" alt="" style="width:20px;height:20px;vertical-align:-4px;object-fit:contain;"> 🎁</div><div>Admin bonusu</div>`;
+    el.style.cssText = "position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:2147483647;box-sizing:border-box;width:max-content;max-width:88vw;padding:10px 20px;border-radius:999px;background:#eef0fd;color:#0b0d14;font:800 14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;";
+    el.innerHTML = `<div>🎁 ${n.ad}: +${say} <img src="${n.ikon}" alt="" style="width:16px;height:16px;vertical-align:-3px;object-fit:contain;"> 🎁</div><div>Admin bonusu</div>`;
     document.body.appendChild(el);
     setTimeout(() => { el.remove(); bitdi(); }, 2000);
   });
