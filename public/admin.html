@@ -227,7 +227,7 @@
                     </div>
                     <div class="sub-box" data-subroles="admin,adminka,mod">
                         <div class="sub-title">🚫 Moderasiya</div>
-                        <div class="g-2" data-subroles="admin,adminka" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanDays(1)">1 gün ban</button><button class="btn c-red" onclick="setBanDays(7)">7 gün ban</button><button class="btn c-red" onclick="setBanStatus(true)">Daimi ban</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
+                        <div class="g-2" data-subroles="admin,adminka,mod" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanDays(1)">1 gün ban</button><button class="btn c-red" onclick="setBanDays(7)">7 gün ban</button><button class="btn c-red" onclick="setBanStatus(true)">Daimi ban</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
                         <div class="g-2"><button class="btn c-yellow" onclick="setChatMute(0.125)">3 saat sustur</button><button class="btn c-yellow" onclick="setChatMute(1)">1 gün sustur</button><button class="btn c-yellow" onclick="setChatMute(7)">7 gün sustur</button><button class="btn c-green" onclick="setChatMute(0)">Səsi aç</button></div>
                     </div>
                     <div class="sub-box" data-subroles="admin">
@@ -236,7 +236,7 @@
                     </div>
                     <div class="sub-box" data-subroles="admin">
                         <div class="sub-title">🎖️ Səlahiyyət</div>
-                        <div class="g-2"><button class="btn c-red" onclick="assignRole('adminka')">Adminka</button><button class="btn c-yellow" onclick="assignRole('mod')">Moderator</button><button class="btn c-green" onclick="assignRole('dealer')">Satıcı</button><button class="btn c-gray" onclick="assignRole('user')">Geri al</button></div>
+                        <div class="g-2"><button class="btn c-red" onclick="assignRole('adminka')">Adminka</button><button class="btn c-yellow" onclick="assignRole('mod')">Moderator</button><button class="btn c-gray" onclick="assignRole('user')">Geri al</button></div>
                     </div>
                     <button class="btn c-purple w-100" data-subroles="admin" onclick="openRibbon()">🎀 Bu oyunçuya lent</button>
                 </div>
@@ -323,7 +323,7 @@
             </div>
 
             <!-- 6. GÖRÜNMƏZ (GHOST) REJİM -->
-            <div class="acc-item" data-roles="admin,adminka,mod" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
+            <div class="acc-item" data-roles="admin,adminka" data-page="ghost" data-group="MODERASİYA" data-icon="👻" data-title="Görünməz rejim">
                 <h2 class="page-head">👻 Görünməz rejim</h2>
                 <div class="acc-body">
                     <p class="hint">Masa nömrəsini yaz və gizli gir — masada yer tutmayacaqsan, yalnız baxacaqsan. Çata yazsan və ya hədiyyə atsan, görünəcəksən.</p>
@@ -335,7 +335,7 @@
 
                     <div data-subroles="admin" style="margin-top:14px;">
                         <div class="sub-box">
-                            <div class="sub-title">🎖️ Moderatorlara ruh icazəsi</div>
+                            <div class="sub-title">🎖️ Adminkalara ruh icazəsi</div>
                             <div id="ruhModlar"></div>
                         </div>
                         <div class="sub-box">
@@ -808,7 +808,7 @@
             if (!val.trim()) { box.style.display = "none"; return; }
             box.style.display = "block";
             if (u) {
-                box.innerHTML = `✅ Tapıldı: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)}) • 🪙 ${u.jetons || 0} • ❤️ ${u.hearts || 0}`;
+                box.innerHTML = `✅ Tapıldı: <b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)}) ${myRole === "mod" ? "" : `• 🪙 ${u.jetons || 0} • ❤️ ${u.hearts || 0}`}`;
             } else {
                 box.innerHTML = `❌ Bu ID və ya adla oyunçu tapılmadı`;
             }
@@ -1551,15 +1551,20 @@
         window.setBanStatus = async function(status) {
             const u = findUser(document.getElementById("banIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
+            if (toxunmaqOlmaz(u)) return alert("Bu hesaba toxunmaq olmaz.");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
             await updateDoc(doc(fsdb, "users", u.docId), status ? { banned: true, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb: "" } } : { banned: false, blockedUntil: 0, banQeyd: null });
             window.modQeyd?.(status ? "daimi ban etdi" : "banı açdı", u);
             alert(status ? `🚫 ${u.username} ban olundu!` : `✅ ${u.username} banı açıldı!`);
         };
 
+        const toxunmaqOlmaz = (u) => u.docId === MAIN_ADMIN_DOC || (myRole !== "admin" && (u.role === "admin" || u.isAdmin === true))
+            || (myRole === "mod" && (u.role === "mod" || u.role === "adminka"));
+
         window.setBanDays = async function(days) {
             const u = findUser(document.getElementById("banIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
+            if (toxunmaqOlmaz(u)) return alert("Bu hesaba toxunmaq olmaz.");
             if (u.docId === sessionUser.docId) return alert("Özünüzü ban edə bilməzsiniz!");
             await updateDoc(doc(fsdb, "users", u.docId), { blockedUntil: Date.now() + days * 86400000, banQeyd: { vaxt: Date.now(), kim: me.username || "Admin", sebeb: "" } });
             window.modQeyd?.(days + " günlük ban etdi", u);
@@ -1569,6 +1574,7 @@
         window.setChatMute = async function(days) {
             const u = findUser(document.getElementById("muteIdInp").value);
             if (!u) return alert("Oyunçu tapılmadı!");
+            if (toxunmaqOlmaz(u)) return alert("Bu hesaba toxunmaq olmaz.");
             const ms = days * 24 * 60 * 60 * 1000;
             await updateDoc(doc(fsdb, "users", u.docId), {
                 mutedUntil: days > 0 ? Date.now() + ms : 0
@@ -1798,10 +1804,10 @@
 
         // RUH İCAZƏLƏRİ
         function renderRuhModlar() {
-            document.getElementById("ruhModlar").innerHTML = allUsers.filter(u => u.role === "mod" || u.role === "adminka").map(u => `
+            document.getElementById("ruhModlar").innerHTML = allUsers.filter(u => u.role === "adminka").map(u => `
                 <div class="seat-row"><span><b>${esc(u.username)}</b> · ID ${shownId(u)}</span>
                 <button class="btn ${u.ruhIcaze ? "c-red" : "c-green"}" data-uid="${esc(u.docId)}" onclick="toggleRuhIcaze(this.dataset.uid)">${u.ruhIcaze ? "İcazəni al" : "İcazə ver"}</button></div>`
-            ).join("") || '<div class="hint">Moderator yoxdur. Oyunçu kartından rütbə ver.</div>';
+            ).join("") || '<div class="hint">Adminka yoxdur. Oyunçu kartından rütbə ver.</div>';
         }
         window.toggleRuhIcaze = async function(uid) {
             const u = allUsers.find(x => x.docId === uid);
@@ -1827,7 +1833,7 @@
             document.getElementById("plCount").textContent = `${list.length} oyunçu · səhifə ${window.plPage + 1}/${pages}`;
             document.getElementById("plList").innerHTML = list.slice(window.plPage * PER, (window.plPage + 1) * PER).map(u => `
                 <div class="msg-row" data-uid="${esc(u.docId)}" onclick="openPlayer(this.dataset.uid)">
-                    <div style="flex:1;min-width:0;"><b>${esc(u.username)}</b>${tags(u)}<div class="hint" style="margin:0;">ID: ${shownId(u)} · 🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div></div>
+                    <div style="flex:1;min-width:0;"><b>${esc(u.username)}</b>${tags(u)}<div class="hint" style="margin:0;">ID: ${shownId(u)}${myRole === "mod" ? "" : ` · 🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}`}</div></div>
                     <span>›</span>
                 </div>`).join("") || '<div class="hint">Oyunçu tapılmadı.</div>';
             document.getElementById("plPrev").disabled = window.plPage === 0;
@@ -1843,7 +1849,7 @@
                 .forEach(id => document.getElementById(id).value = u ? u.docId : "");
             if (!u) return;
             document.getElementById("plInfo").innerHTML = `<div style="font-size:18px;font-weight:800;">${esc(u.username)}</div>
-                <div class="hint">ID: ${shownId(u)}</div><div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div><div style="margin-top:6px;">${tags(u)}</div>`;
+                <div class="hint">ID: ${shownId(u)}</div>${myRole === "mod" ? "" : `<div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div>`}<div style="margin-top:6px;">${tags(u)}</div>`;
             searchRatingUser();
         }
 
@@ -1870,5 +1876,6 @@
     <script type="module" src="js/core/admin-rollent.js?v=1"></script>
     <script type="module" src="js/core/admin-masalar.js?v=1"></script>
     <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
+    <script type="module" src="js/core/admin-satis.js?v=1"></script>
 </body>
 </html>

@@ -658,7 +658,7 @@
 
             const r = myData.role || "user";
             const isMainAdmin = myDocId === MAIN_ADMIN_DOC || Number(myData.id) === MAIN_ADMIN_ID || r === "admin";
-            const activeRole = isMainAdmin ? "admin" : (["adminka", "mod", "dealer"].includes(r) ? r : null);
+            const activeRole = isMainAdmin ? "admin" : (["adminka", "mod"].includes(r) ? r : null);
 
             document.getElementById("myUsername").textContent = myData.username;
 
@@ -709,7 +709,6 @@
             const roleStyles = {
                 admin:   { text: "🔵 Admin Panel",   bg: "#2563eb", color: "#fff" },
                 adminka: { text: "🔴 Adminka Panel", bg: "#dc2626", color: "#fff" },
-                dealer:  { text: "🟢 Satıcı Panel",  bg: "#16a34a", color: "#fff" },
                 mod:     { text: "🟡 Mod Panel",     bg: "#eab308", color: "#000" }
             };
 
@@ -734,7 +733,7 @@
                     qBtn.onclick = () => window.location.href = "admin.html?v=" + Date.now();
                     document.querySelector(".id-row").appendChild(qBtn);
                 }
-                qBtn.textContent = "Admin Panel";
+                qBtn.textContent = { adminka: "Adminka Panel", mod: "Mod Panel" }[activeRole] || "Admin Panel";
             } else if (qBtn) {
                 qBtn.remove();
             }
@@ -1232,5 +1231,6 @@
     <script type="module" src="js/core/tetbiq-bildiris.js?v=1"></script>
     <script type="module" src="js/core/admin-elaqe.js?v=1"></script>
     <script type="module" src="js/core/azn-magaza.js?v=1"></script>
+    <script type="module" src="js/core/satis-paneli.js?v=1"></script>
 </body>
 </html>
