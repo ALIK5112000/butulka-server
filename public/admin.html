@@ -206,7 +206,7 @@
         <div class="wrap" id="mainWrap">
 
             <!-- 1. OYUNÇULAR -->
-            <div class="acc-item" data-roles="admin,adminka,mod,dealer" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
+            <div class="acc-item" data-roles="admin,adminka,mod" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
                 <h2 class="page-head">👥 Oyunçular</h2>
 
                 <div id="plCard" style="display:none;">
@@ -381,6 +381,8 @@
                         <button class="btn c-red" id="modAdminka">Adminka et</button>
                         <button class="btn c-gray" id="modAl">Geri al</button>
                     </div>
+                    <button class="btn c-green w-100" id="modSatis" style="margin-bottom:10px;">🟢 Satış paneli ver</button>
+                    <div id="satisSiyahi"></div>
                     <div id="modSay" class="found-badge">Yüklənir...</div>
                     <div id="modSiyahi"></div>
                 </div>
@@ -491,19 +493,6 @@
                 <div class="acc-body">
                     <p class="hint">Eyni telefon brauzerindən girilən hesablar. Ailə və ya dost telefonu da ola bilər, ona görə ban etməzdən əvvəl yoxlayın.</p>
                     <div id="chList">Yüklənir...</div>
-                </div>
-            </div>
-
-            <!-- SATICILAR -->
-            <div class="acc-item" data-roles="admin" data-page="saticilar" data-group="İQTİSADİYYAT" data-icon="🛒" data-title="Satıcılar">
-                <h2 class="page-head">🛒 Satıcılar</h2>
-                <div class="acc-body">
-                    <p class="hint">Satıcı linki açıb öz hesabı ilə daxil olur və oyunçulara göndəriş edir. Linkin özü icazə vermir.</p>
-                    <button type="button" class="btn c-blue w-100" onclick="stLink()">🔗 Satıcı linkini kopyala</button>
-                    <input type="text" id="stAxtar" class="inp" style="margin-top:10px;" placeholder="Yeni satıcının adı və ya ID-si" oninput="stCiz()">
-                    <div id="stNetice"></div>
-                    <h3 id="stSay">Satıcılar</h3>
-                    <div id="stList"></div>
                 </div>
             </div>
 
@@ -732,8 +721,8 @@
                 myRole = "mod";
                 openPanelUI("🟡 Mod Paneli", "#fbbf24");
             } else if (me.role === "dealer") {
-                myRole = "dealer";
-                openPanelUI("🟢 Satıcı Paneli", "#4ade80");
+                location.href = "profil.html";   // satıcı paneli profildədir
+                return;
             } else {
                 alert("Bu panelə giriş icazəniz yoxdur!");
                 location.href = "profil.html";
@@ -1234,38 +1223,6 @@
             if (!Number.isInteger(qiymet) || qiymet < 1 || !Number.isInteger(gun) || gun < 1 || gun > 365) return alert("Qiymət və günü düzgün yazın.");
             try { await set(ref(rtdb, "sistem/masaQiymet"), { qiymet, gun }); alert("✅ Yadda saxlanıldı."); }
             catch (e) { alert("Xəta: " + e.message); }
-        };
-
-        // SATICILAR (role: "dealer")
-        window.stCiz = function() {
-            const q = document.getElementById("stAxtar").value.trim().toLowerCase();
-            const setir = (u) => `<div class="seat-row"><span><b>${esc(u.username)}</b> (ID: ${esc(u.customId || u.id)})</span>
-                <button type="button" class="btn ${u.role === "dealer" ? "c-red" : "c-green"}" data-uid="${esc(u.docId)}" onclick="stDeyis(this.dataset.uid)">${u.role === "dealer" ? "Çıxar" : "Satıcı et"}</button></div>`;
-            const tapilan = q ? allUsers.filter(u => u.role !== "dealer" && u.role !== "admin" && u.docId !== MAIN_ADMIN_DOC && [u.username, u.customId || u.id].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 15) : [];
-            document.getElementById("stNetice").innerHTML = tapilan.map(setir).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
-            const saticilar = allUsers.filter(u => u.role === "dealer");
-            document.getElementById("stSay").textContent = `Satıcılar (${saticilar.length})`;
-            document.getElementById("stList").innerHTML = saticilar.map(setir).join("") || '<div class="hint">Hələ satıcı yoxdur.</div>';
-        };
-        window.addEventListener("oyuncular", () => window.stCiz());
-        window.stDeyis = async function(uid) {
-            const u = allUsers.find(x => x.docId === uid);
-            if (!u || myRole !== "admin") return;
-            const cixar = u.role === "dealer";
-            const evvelki = { adminka: "Adminka", mod: "Moderator" }[u.role];
-            if (!confirm(cixar ? `${u.username} satıcılıqdan çıxarılsın?` : `${u.username} satıcı edilsin?${evvelki ? ` Hazırkı ${evvelki} rütbəsi ləğv olunacaq.` : ""}`)) return;
-            const rol = cixar ? "user" : "dealer";
-            try {
-                await updateDoc(doc(fsdb, "users", uid), { role: rol, isAdmin: false, ruhIcaze: false });
-                window.modQeyd?.(cixar ? "satıcılıqdan çıxardı" : "satıcı etdi", u);
-                document.getElementById("stAxtar").value = "";
-                window.stCiz();
-            } catch (e) { alert("❌ Xəta: " + e.message); }
-        };
-        window.stLink = async function() {
-            const link = new URL("admin.html", location.href.split("#")[0]).href;
-            try { await navigator.clipboard.writeText(link); alert("✅ Link kopyalandı:\n" + link); }
-            catch (e) { prompt("Linki kopyalayın:", link); }
         };
 
         // HƏDİYYƏ GİZLƏTMƏ
@@ -1909,7 +1866,7 @@
         init();
     </script>
     <script type="module" src="js/core/admin-elan.js?v=1"></script>
-    <script type="module" src="js/core/admin-moderator.js?v=1"></script>
+    <script type="module" src="js/core/admin-moderator.js?v=2"></script>
     <script type="module" src="js/core/admin-rollent.js?v=1"></script>
     <script type="module" src="js/core/admin-masalar.js?v=1"></script>
     <script type="module" src="js/core/admin-reytinq.js?v=1"></script>
