@@ -1935,3 +1935,14 @@ function hediyyeleriQeydiyyatEt() {
 
 hediyyeleriQeydiyyatEt();
 qiymetleriDinle();
+
+// Admin paneldən gizlədilən hədiyyələr (sistem/hediyyeGizli) mağazada görünmür.
+onValue(ref(rtdb, 'sistem/hediyyeGizli'), (snap) => {
+  const gizli = snap.val() || {};
+  HEDIYYE_KATALOQ.forEach((cfg) => {
+    const obyekt = window.HEDIYYELER && window.HEDIYYELER[cfg.id];
+    if (!obyekt || !!obyekt.gizli === !!gizli[cfg.id]) return;
+    obyekt.gizli = !!gizli[cfg.id];
+    if (typeof window.HediyyeElaveEt === 'function') window.HediyyeElaveEt(obyekt);
+  });
+});
