@@ -161,7 +161,7 @@ if (user && user.docId) {
       location.replace("profil.html?ban=1");
       return;
     }
-    const icaze = user.docId === MAIN_ADMIN_DOC || men.isAdmin === true || men.role === "admin" || men.ruhIcaze === true;
+    const icaze = user.docId === MAIN_ADMIN_DOC || men.isAdmin === true || men.role === "admin" || (men.ruhIcaze === true && men.role !== "mod");   // mod ruh moduna girə bilməz
     if (icaze) qur();
     else if (aktiv()) rejim(false).catch(() => {});   // icazə geri alınıb
   });
