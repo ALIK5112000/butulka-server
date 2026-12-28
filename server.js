@@ -14,7 +14,8 @@ const seats = Array(12).fill(null);
 io.on('connection', (socket) => {
   socket.emit('table:state', { seats });
 
-  socket.on('seat:take', ({ index, name }) => {
+  socket.on('seat:take', (data) => {
+    const { index, name } = data || {};
     if (index < 0 || index >= 12 || seats[index]) return;
     seats[index] = { id: socket.id, name: name || 'Oyuncu' };
     io.emit('table:state', { seats });
@@ -26,7 +27,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('chat:msg', (text) => {
-    if (!text || !text.trim()) return;
+    if (typeof text !== 'string' || !text.trim()) return;
     io.emit('chat:msg', { id: socket.id, text: text.trim().slice(0, 200) });
   });
 
@@ -40,4 +41,8 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
+// Render-də arada çıxan 502-nin qarşısını almaq üçün
+server.keepAliveTimeout = 120 * 1000;
+server.headersTimeout = 121 * 1000;
+
 server.listen(PORT, () => console.log(`Butulka sunucusu aktif: http://localhost:${PORT}`));
