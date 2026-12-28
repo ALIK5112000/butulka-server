@@ -8,12 +8,14 @@ const J = '<img class="j" src="images/jeton.webp" alt="jeton">';
 const num = v => Number(v) || 0;
 const fmt = n => String(Math.floor(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const norm = s => String(s ?? "").trim().replace(/[İIı]/g, "i").toLowerCase();
-const QADAGAN = ["admin", "adminka", "mod", "511"];
+const QADAGAN = ["admin", "adminka", "mod"];
+/* sahibin ayırdığı ID-lər (böyük-kiçik hərf fərq etmir) */
+const AYRILAN = ["alik", "alik511", "aygun"];
 
 /* yazılan ID-nin qiyməti (öndəki sıfırlar sayılmır: 07 = tək rəqəmli) */
 function qiymetle(v) {
   if (!v) return {};
-  if (QADAGAN.includes(norm(v))) return { xeta: "Bu ID satılmır" };
+  if (QADAGAN.includes(norm(v)) || AYRILAN.includes(norm(v))) return { xeta: "❌ Bu ID satılmır" };
   if (/^\d+$/.test(v)) {
     const n = v.replace(/^0+/, "").length || 1;
     if (n > 4 || v.length > 6) return { xeta: "Ən çox 4 rəqəmli ID almaq olar" };
@@ -180,8 +182,8 @@ function ac() {
     <div class="qutu"><h3>🎨 Premium ID rəngi ✨</h3><div class="izah">Rəngi seç, canlı bax - bir dəfə al, həmişəlik səndə qalır</div>
       <div class="bax"><span class="nisan"></span></div><div class="tor"></div>
       <button class="standart" data-standart hidden>Standart stilə qayıt</button></div>
-    <div class="qutu"><input maxlength="12" autocomplete="off" placeholder="✏️ İstədiyin ID-ni yaz (07, 0777, AZAD, VIP777)"><div class="netice"></div></div>
-    <h3>Qiymətlər</h3><div class="qiymetler">${[["Tək rəqəmli (07)", 25000], ["İki rəqəmli (077)", 15000], ["Üç rəqəmli (0777)", 7000], ["Dörd rəqəmli (7777)", 4000], ["Xüsusi ad (AZAD)", 20000], ["Premium (VIP777)", 20000]]
+    <div class="qutu"><input maxlength="12" autocomplete="off" placeholder="✏️ İstədiyin ID-ni yaz (1, 11, 511, 5555)"><div class="netice"></div></div>
+    <h3>Qiymətlər</h3><div class="qiymetler">${[["Tək rəqəmli (1)", 25000], ["İki rəqəmli (11)", 15000], ["Üç rəqəmli (511)", 7000], ["Dörd rəqəmli (5555)", 4000], ["Xüsusi ad (ALIK)", 20000], ["Premium (ALIK511)", 20000]]
       .map(([a, q]) => `<div>${a}<b>${J} ${fmt(q)}</b></div>`).join("")}</div>
   </main>`;
   document.body.appendChild(el);
