@@ -6,14 +6,15 @@
   const ramka = () => document.dispatchEvent(new CustomEvent("ramka-ac"));
   const urek = () => window.HeartShop && window.HeartShop.open();
   const smayl = () => window.SmaylPanel && window.SmaylPanel.ac();
-  const DONDUR = "dondur"; // şəkilli kart
+  const idSatis = () => window.IdSatis && window.IdSatis.ac();
+  const DONDUR = "reytinq-dondur.webp"; // .webp = şəkilli kart (images/magaza/)
   // [ad, izah, ikon, rənglər, açan funksiya (null = hələ yoxdur)]
   const BOLMELER = [
     ["Görünüşünü bəzə", [
       ["Qanadlar", "Profil şəklinin arxasında qanad", "🪽", "#8b5cf6,#a78bfa", null],
       ["Ramkalar", "Profil şəklinin ətrafında bəzək", "🖼️", "#f4633a,#fb923c", ramka],
       ["Rəngli ad", "Adın istədiyin rəngdə parıldasın", "🌈", "#db2777,#f472b6", null],
-      ["Xüsusi ID", "Qısa və gözəl ID nömrəsi", "🔢", "#f59e0b,#fbbf24", null]]],
+      ["Xüsusi ID", "Qısa və gözəl ID nömrəsi", "xususi-id.webp", "", idSatis]]],
     ["Hədiyyə və smaylik", [
       ["Bonus ürək", "Ürək al, hədiyyə göndər", "💝", "#7c3aed,#c084fc", urek],
       ["Smayliklər", "Canlı hədiyyə və smayliklər", "😊", "#db2777,#f9a8d4", smayl]]],
@@ -42,8 +43,8 @@
 #mgz .kart i{font-style:normal;font-size:11vw;line-height:1.3;text-align:center;margin-bottom:auto}
 #mgz .kart b{display:block;font-size:3vw;line-height:1.2;margin-bottom:1vw}
 #mgz .kart small{display:block;font-size:2.4vw;line-height:1.3}
-#mgz .kart.dondur{padding:0;background:#6aa9d6}
-#mgz .kart.dondur img{display:block;width:100%;height:100%;object-fit:cover}
+#mgz .kart.sekil{padding:0;background:none}
+#mgz .kart.sekil img{display:block;width:100%;height:100%;object-fit:cover}
 #mgz .msj{position:fixed;left:50%;bottom:10vw;transform:translateX(-50%);width:max-content;max-width:86vw;background:#222c;color:#fff;padding:3vw 5vw;border-radius:6vw;font-size:3.6vw;text-align:center}`;
   document.head.appendChild(css);
 
@@ -56,8 +57,8 @@
       <div class="banner" data-ramka>Yeni ramkalar ›<span>🖼️</span></div>
       <input type="search" placeholder="🔍 Nə axtarırsan?">` +
       BOLMELER.map(([bas, l], i) => `<section><h3>${bas}</h3><div class="tor">${l.map(([ad, izah, ikon, r], k) =>
-        ikon === DONDUR
-        ? `<button class="kart dondur" type="button"><img src="images/magaza/reytinq-dondur.webp" alt="${ad}: ${izah}" draggable="false"></button>`
+        ikon.endsWith(".webp")
+        ? `<button class="kart sekil${ikon === DONDUR ? " dondur" : ""}" type="button" data-k="${i}-${k}"><img src="images/magaza/${ikon}" alt="${ad}: ${izah}" draggable="false"></button>`
         : `<button class="kart" data-k="${i}-${k}" style="background:linear-gradient(160deg,${r})"><i>${ikon}</i><b>${ad}</b><small>${izah}</small></button>`).join("")}</div></section>`).join("");
     document.body.appendChild(el);
     const mesaj = (t) => {
