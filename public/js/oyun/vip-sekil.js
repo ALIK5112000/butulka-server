@@ -100,7 +100,7 @@
 
     ov.querySelectorAll('.vp-lbl svg').forEach((s) => {
       const im = document.createElement('img');
-      im.src = QOVLUQ + 'coin.png?v=2';
+      im.src = 'images/jeton.webp';
       im.alt = '';
       im.decoding = 'async';
       s.replaceWith(im);

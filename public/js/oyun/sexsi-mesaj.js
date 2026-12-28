@@ -38,7 +38,7 @@ const cari = cariOyuncu();
   var CONFIG = {
     qiymet: 1000,                         // şəxsi mesajın qiyməti (jeton)
     gun: 30,                              // neçə gün açıq qalır
-    jetonSekil: 'images/bonus/coin.png',  // jeton ikonu
+    jetonSekil: 'images/jeton.webp',  // jeton ikonu
     basliq: 'Şəxsi mesaj',
     inputSelector: '#mesajInput',         // çatın yazı xanası
     smaySelector: '#smayBtn',             // smaylik düyməsi (mikrofon onun solunda durur)

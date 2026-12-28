@@ -339,7 +339,7 @@ const VIP_SLAYDLAR = [
   { f: "vip6.png", c: "Təpik vur və qoru" }
 ];
 const VIP_TAC = "vip-tac.png";
-const VIP_JETON = "coin.png";
+const VIP_JETON = "../jeton.webp";
 const VIP_BAGLA = "baglamaq.png";
 
 function vipResim(ad, emoji) {
