@@ -5,7 +5,7 @@ import { doc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebas
 
 const NOVLER = {
   hearts: { ad: "Bonus", ikon: "images/anasehife/ikon-urek.webp" },
-  jetons: { ad: "Jeton", ikon: "images/anasehife/ikon-jeton.webp" }
+  jetons: { ad: "Jeton", ikon: "images/jeton.webp" }
 };
 const user = JSON.parse(localStorage.getItem("currentUser") || "null");
 let gozleyen = null, mesgul = false;
