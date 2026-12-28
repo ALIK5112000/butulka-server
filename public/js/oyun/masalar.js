@@ -3,7 +3,7 @@ import { MASA_NOMRESI, OTURACAQ_SAYI } from "../core/config.js";
 import { cariOyuncu, toast } from "./yardimci.js";
 import { dostBolmesi } from "./dostlar.js";
 import { ref, get, set, remove, onValue, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { doc, getDoc, updateDoc, deleteDoc, runTransaction, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="css/masalar.css">');
 document.head.insertAdjacentHTML("beforeend", `
@@ -196,12 +196,14 @@ document.head.insertAdjacentHTML("beforeend", `
 `);
 
 const cari = cariOyuncu() || {};
+let PAKETLER = [[30, 3000], [90, 8000], [360, 25000]];   // [gün, jeton]
 let QIYMET = 5000, GUN = 30;   // admin paneldən dəyişir: sistem/masaQiymet
 const ADMIN = "511";
 onValue(ref(rtdb, "sistem/masaQiymet"), (s) => {
   const x = s.val() || {};
   QIYMET = Number(x.qiymet) > 0 ? Number(x.qiymet) : 5000;
   GUN = Number(x.gun) > 0 ? Number(x.gun) : 30;
+  PAKETLER = [[30, Number(x.uzat30) || 3000], [90, Number(x.uzat90) || 8000], [360, Number(x.uzat360) || 25000]];
 });
 const AYRILMA_LIMIT = 5000;
 const $ = (id) => document.getElementById(id);
@@ -682,6 +684,7 @@ function parolModal(n, d) {
 
 async function masaAl(n, parolHash) {
   const mref = doc(fsdb, "masalar", n), uref = doc(fsdb, "users", cari.docId);
+  if ((await menimAktivMasalarimiTap()).length) throw new Error("VAR");
   await runTransaction(fsdb, async (tx) => {
     const m = await tx.get(mref), u = await tx.get(uref);
     if (m.exists() && m.data().bitis > Date.now()) throw new Error("MESGUL");
@@ -836,9 +839,9 @@ export async function menimMasamModal(masaNo = MASA_NOMRESI, ilkinData = null) {
     <p id="mmStatus">${qalanGun} gün qalıb. Parol: ${parolVar ? "qoyulub 🔒" : "yoxdur 🔓"}. Yeni parol yaz və ya boş saxlayıb parolu sil. Sən masadan çıxsan da parol qalır - yalnız sən silə bilərsən.</p>
 
     <input id="mmParInput" class="mm-input" type="text" placeholder="Yeni parol (boş - parolu sil)">
-    <button type="button" class="mm-dash-btn" id="mmParDeyis">✏️ Nömrəni, adı və ya parolu dəyiş</button>
-    <button type="button" class="mm-dash-btn danger" id="mmParSil">🗑️ Parolu sil</button>
-    <button type="button" class="mm-dash-btn gold" id="mmMasaUzat">👑 Mənim Masam: uzat · hədiyyə · ikinci masa</button>
+    <button type="button" class="mm-dash-btn" id="mmDeyis">✏️ Adı və ya parolu dəyiş</button>
+    <button type="button" class="mm-dash-btn danger" id="mmSil">🗑️ Masanı sil</button>
+    <button type="button" class="mm-dash-btn gold" id="mmPanel">👑 Mənim Masam: uzat · hədiyyə</button>
 
     <div class="mm-invite-row">
       <input id="mmDevetInput" class="mm-input" type="text" placeholder="Oyunçunun ID-si">
@@ -864,40 +867,16 @@ export async function menimMasamModal(masaNo = MASA_NOMRESI, ilkinData = null) {
     toast(h ? "Parol yeniləndi" : "Parol silindi, masa parolsuzdur");
   };
 
-  $("mmParDeyis").onclick = async () => {
+  $("mmDeyis").onclick = () => adParolModal(n);
+  $("mmPanel").onclick = () => masaPaneli(n);
+  $("mmSil").onclick = async () => {
+    if (!confirm(`Masa #${n} silinsin? Qalan vaxt və ödənilən jeton qaytarılmır.`)) return;
     try {
-      await paroluTetbiqEt($("mmParInput").value, false);
-    } catch (e) {
-      toast("Xəta: " + e.message);
-    }
-  };
-
-  $("mmParSil").onclick = async () => {
-    try {
-      $("mmParInput").value = "";
-      await paroluTetbiqEt("", true);
-    } catch (e) {
-      toast("Xəta: " + e.message);
-    }
-  };
-
-  $("mmMasaUzat").onclick = async () => {
-    try {
-      const mref = doc(fsdb, "masalar", n);
-      const uref = doc(fsdb, "users", cari.docId);
-      await runTransaction(fsdb, async (tx) => {
-        const [mSnap, uSnap] = await Promise.all([tx.get(mref), tx.get(uref)]);
-        const j = Number((uSnap.data() || {}).jetons || 0);
-        if (j < QIYMET) throw new Error("JETON");
-        const cariBitis = Math.max(Date.now(), Number((mSnap.data() || {}).bitis || Date.now()));
-        tx.update(uref, { jetons: j - QIYMET });
-        tx.update(mref, { bitis: cariBitis + GUN * 86400000 });
-      });
-      toast(`Masa #${n} müddəti ${GUN} gün uzadıldı`);
-      menimMasamModal(n);
-    } catch (e) {
-      toast(e.message === "JETON" ? "Kifayət qədər jetonunuz yoxdur" : "Xəta: " + e.message);
-    }
+      await deleteDoc(doc(fsdb, "masalar", n));
+      masaniUnut(n);
+      bagla();
+      toast(`Masa #${n} silindi`);
+    } catch (e) { toast("Xəta: " + e.message); }
   };
 
   $("mmYaddaSaxla").onclick = async () => {
@@ -937,11 +916,8 @@ export async function menimMasamModal(masaNo = MASA_NOMRESI, ilkinData = null) {
 }
 
 async function yaratModal() {
-  const m = await melumat(MASA_NOMRESI);
-  const menimki = m && m.sahib === cari.docId;
-  if (menimki) {
-    return menimMasamModal(MASA_NOMRESI, m);
-  }
+  const menim = await menimAktivMasalarimiTap();
+  if (menim.length) return menimMasamModal(menim[0].id, menim[0].data);
   ac(`<div class="mk2"><button class="mx2" id="yX">✕</button><div class="ic"><h2>Masa yarat</h2>
     <p>Öz masan: ${QIYMET} ${COIN}, ${GUN} gün sənindir. Şifrə yazsan, masaya yalnız şifrəni bilənlər gir bilər. Sən masadan çıxsan da masa kilidli qalır (müddət bitənə qədər); ${GUN} gün ərzində şifrəni istədiyin vaxt dəyişə və ya silə bilərsən. Müddət bitəndə masa adi masa olur. Jeton yalnız masa yaranında çıxılır.</p>
     <label>Masa nömrəsi</label><input id="yNo" type="text" inputmode="numeric" placeholder="Masa nömrəsi: 1-999999 (boş - avtomatik)">
@@ -966,8 +942,160 @@ async function yaratModal() {
       setTimeout(() => git(n), 800);
     } catch (e) {
       is = false;
-      toast(e.message === "MESGUL" ? "Bu masa nömrəsi artıq istifadə olunur"
+      toast(e.message === "VAR" ? "Artıq masan var. Əvvəlcə onu sil" : e.message === "MESGUL" ? "Bu masa nömrəsi artıq istifadə olunur"
         : e.message === "JETON" ? "Kifayət qədər jetonunuz yoxdur" : "Xəta: " + e.message);
     }
   };
 }
+
+/* ===== Ad/parol, uzatma, hədiyyə ===== */
+const JI = '<img src="images/jeton.webp" alt="jeton" style="width:1.2em;height:1.2em;vertical-align:-.25em">';
+const temizYazi = (t) => String(t || "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const qalan = (d) => Math.max(1, Math.ceil((Number(d.bitis) - Date.now()) / 86400000));
+
+function masaniUnut(n) {
+  sahibYaz(sahibOxu().filter((x) => x !== n));
+  kilitYazBirbasa(n, false);
+}
+
+async function adParolModal(n) {
+  const d = await melumat(n);
+  if (!d || d.sahib !== cari.docId) return yaratModal();
+  ac(`<div class="mk2"><button class="mx2" id="aX">✕</button><div class="ic"><h2>✏️ Masanı dəyiş #${n}</h2>
+    <p>Ad və ya smaylik yaz (20 simvola qədər). Pulsuzdur.</p>
+    <label>Ad (boş - nömrə görünür)</label><input id="aAd" type="text" maxlength="40" value="${temizYazi(d.ad)}">
+    <label>Parol</label><input id="aPar" type="text" placeholder="Yeni parol (boş - dəyişmir)">
+    <label><input id="aSil" type="checkbox" style="width:auto;height:auto"> Parolu sil (hamı girə bilsin)</label></div>
+    <div class="alt"><button class="ok" id="aOk">Yadda saxla</button><button class="ig" id="aLegv">Ləğv et</button></div></div>`);
+  $("aX").onclick = $("aLegv").onclick = () => menimMasamModal(n);
+  $("aOk").onclick = async () => {
+    try {
+      const ad = $("aAd").value.trim();
+      if ([...ad].length > 20) return toast("Ad 20 simvoldan uzun olmasın");
+      const yeni = { ad };
+      const par = $("aPar").value.trim();
+      if ($("aSil").checked) yeni.parolHash = "";
+      else if (par) yeni.parolHash = await hash(par);
+      await updateDoc(doc(fsdb, "masalar", n), yeni);
+      if ("parolHash" in yeni) kilitYazBirbasa(n, !!yeni.parolHash);
+      toast("Yadda saxlanıldı");
+      menimMasamModal(n);
+    } catch (e) { toast("Xəta: " + e.message); }
+  };
+}
+
+function tundPencere(basliq, ic, geri) {
+  const dy = "border:0;border-radius:3vw;padding:2.5vw 3.5vw;background:#3a3344;color:#fff;font-weight:700";
+  ac(`<div style="position:absolute;left:0;right:0;bottom:0;max-height:85%;overflow:auto;background:#1f1a2e;color:#fff;border-radius:6vw 6vw 0 0;padding:5vw 4vw 7vw;font-size:3.8vw">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:2vw;margin-bottom:4vw">
+      ${geri ? `<button id="tGeri" style="${dy}">← Geri</button>` : ""}<b style="color:#f0c36a;font-size:5.2vw">${basliq}</b><button id="tX" style="${dy}">✕</button></div>${ic}</div>`);
+  $("tX").onclick = bagla;
+  if (geri) $("tGeri").onclick = geri;
+}
+const DUYME = "border:0;border-radius:3.5vw;padding:3.8vw 2vw;font-weight:700;font-size:3.7vw;color:#fff;background:#3a3344;";
+const QIZILI = DUYME + "background:linear-gradient(90deg,#f3c96b,#c98a2b);color:#2a1c05;";
+const CEHRAYI = DUYME + "background:linear-gradient(90deg,#ff5c8d,#c2185b);";
+
+async function masaPaneli(n) {
+  const d = await melumat(n);
+  if (!d || d.sahib !== cari.docId) return yaratModal();
+  const [u, o, a] = await Promise.all([
+    getDoc(doc(fsdb, "users", cari.docId)),
+    get(ref(rtdb, `masalar/${n}/oturacaqlar`)),
+    get(ref(rtdb, `masalar/${n}/ayrilma`))
+  ]);
+  const uv = u.data() || {}, say = saylariHesabla(o.val(), a.val() || {});
+  const bitir = new Date(d.bitis).toLocaleDateString("az", { day: "2-digit", month: "2-digit", year: "numeric" });
+  tundPencere("👑 Mənim Masam", `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2vw">
+      <button id="pUzat" style="${DUYME}">⏳ Vaxtı uzat</button><button id="pHed" style="${CEHRAYI}">🎁 Masa hədiyyə et</button></div>
+    <div style="text-align:right;margin:3vw 0">Balans: ${Number(uv.jetons) || 0} ${JI}</div>
+    <div style="border:.3vw solid #4a4058;border-radius:5vw;padding:4vw;line-height:2">
+      <div><b style="background:#e8b455;color:#2a1c05;border-radius:4vw;padding:1vw 3vw">#${n}</b> <b>${temizYazi(d.ad)}</b> ${d.parolHash ? "🔒" : ""}</div>
+      <div>Sahib: ${temizYazi(uv.username)}</div>
+      <div>Qalan müddət: <b style="color:#f0c36a">${qalan(d)} gün</b> · Bitir: ${bitir}</div>
+      <div>👥 ${say.o + say.q} oyunçu masada</div>
+      <button id="pKec" style="${DUYME}width:100%;margin-top:2vw">▶ Masaya keç</button></div>`);
+  $("pUzat").onclick = () => uzatPenceresi(n);
+  $("pHed").onclick = () => hediyyePenceresi(n);
+  $("pKec").onclick = () => (n === String(MASA_NOMRESI) ? bagla() : git(n));
+}
+
+async function uzatPenceresi(n) {
+  const d = await melumat(n);
+  if (!d || d.sahib !== cari.docId) return yaratModal();
+  let sec = 0, gedir = false;
+  tundPencere(`⏳ Vaxtı uzat · #${n}`, `
+    <p>Seçdiyin günlər qalan vaxtın üstünə gəlir.</p>
+    <p style="margin:3vw 0">Qalan müddət: <b style="color:#f0c36a">${qalan(d)} gün</b><br>⏳ Yeni müddət: <span id="uYeni"></span> gün</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2vw">${PAKETLER.map(([g, q], i) => `<button data-p="${i}" style="${DUYME}">${g} gün · ${q} ${JI}</button>`).join("")}</div>
+    <button id="uOde" style="${QIZILI}width:100%;margin-top:4vw"></button>`, () => masaPaneli(n));
+  const paketler = PAKETLER;
+  const duymeler = [...yer.querySelectorAll("[data-p]")];
+  const cek = () => {
+    duymeler.forEach((b, i) => (b.style.outline = i === sec ? ".5vw solid #f0c36a" : "none"));
+    $("uYeni").textContent = qalan(d) + paketler[sec][0];
+    $("uOde").innerHTML = `Ödə · ${paketler[sec][1]} ${JI}`;
+  };
+  duymeler.forEach((b, i) => (b.onclick = () => { sec = i; cek(); }));
+  cek();
+  $("uOde").onclick = async () => {
+    if (gedir) return;
+    gedir = true;
+    const [gun, qiymet] = paketler[sec];
+    try {
+      const mref = doc(fsdb, "masalar", n), uref = doc(fsdb, "users", cari.docId);
+      await runTransaction(fsdb, async (tx) => {
+        const m = await tx.get(mref), u = await tx.get(uref);
+        if (!m.exists() || m.data().sahib !== cari.docId) throw new Error("Bu masa artıq sənin deyil");
+        const j = Number((u.data() || {}).jetons || 0);
+        if (j < qiymet) throw new Error("JETON");
+        tx.update(uref, { jetons: j - qiymet });
+        tx.update(mref, { bitis: Math.max(Date.now(), Number(m.data().bitis)) + gun * 86400000 });
+      });
+      toast(`Masa #${n} müddəti ${gun} gün uzadıldı`);
+      masaPaneli(n);
+    } catch (e) {
+      gedir = false;
+      toast(e.message === "JETON" ? "Kifayət qədər jetonunuz yoxdur" : "Xəta: " + e.message);
+    }
+  };
+}
+
+function hediyyePenceresi(n) {
+  let gedir = false;
+  tundPencere(`🎁 Masa hədiyyə et · #${n}`, `
+    <p>Masa qalan vaxtı ilə həmin oyunçuya keçir və səndən çıxır.</p>
+    <input id="hId" type="text" placeholder="Oyunçunun ID-si" style="box-sizing:border-box;width:100%;margin:4vw 0;padding:3.5vw;border-radius:3.5vw;border:0;font-size:4vw">
+    <button id="hOk" style="${CEHRAYI}width:100%">🎁 Hədiyyə et</button>`, () => masaPaneli(n));
+  $("hOk").onclick = async () => {
+    if (gedir) return;
+    gedir = true;
+    try {
+      const h = await hedefOyuncunuTap($("hId").value);
+      if (!h) throw new Error("Oyunçu tapılmadı");
+      if (h.uid === cari.docId) throw new Error("Masa onsuz da sənindir");
+      const onun = await getDocs(query(collection(fsdb, "masalar"), where("sahib", "==", h.uid)));
+      if (onun.docs.some((x) => x.data().bitis > Date.now())) throw new Error("Bu oyunçunun artıq masası var");
+      if (!confirm(`Masa #${n} ${h.ad} adlı oyunçuya verilsin?`)) { gedir = false; return; }
+      const mref = doc(fsdb, "masalar", n);
+      await runTransaction(fsdb, async (tx) => {
+        const m = await tx.get(mref);
+        if (!m.exists() || m.data().sahib !== cari.docId) throw new Error("Bu masa artıq sənin deyil");
+        tx.update(mref, { sahib: h.uid, sahibAd: h.ad });
+      });
+      sahibYaz(sahibOxu().filter((x) => x !== n));
+      bagla();
+      toast(`Masa #${n} ${h.ad} adlı oyunçuya hədiyyə edildi`);
+    } catch (e) { gedir = false; toast(e.message); }
+  };
+}
+
+/* Masanın adı yuxarıda "Masa" sözünün altında görünür (siyahılarda nömrə qalır) */
+onSnapshot(doc(fsdb, "masalar", String(MASA_NOMRESI)), (s) => {
+  const el = document.getElementById("masaNo"), d = s.exists() ? s.data() : null;
+  if (!el) return;
+  const ad = d && d.bitis > Date.now() ? d.ad : "";
+  el.textContent = ad || MASA_NOMRESI;
+  el.style.cssText = ad ? "display:inline-block;max-width:19vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;font-size:3.2vw" : "";
+});
