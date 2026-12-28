@@ -118,8 +118,10 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
     background-repeat: no-repeat;
 }
     #ustPanel #ramkaBtn { left: 93.7vw !important; }
-    #ustPanel #menyuBtn { left: 48.3vw !important; }
-    #ustPanel #ayarBtn { left: 61.3vw !important; }
+    #ustPanel #ramkaAc { left: 45vw !important; }
+    #ustPanel #menyuBtn { left: 54vw !important; }
+    #ustPanel #cixisBtn { left: 72vw !important; }
+    #ustPanel #ayarBtn { left: 63vw !important; }
 
 /* DÜZƏLİŞ: oyunçu şəklinə toxunuşu görünməz qatlar tutmasın.
    Bu qaydalar CSS fayllarından sonra gəldiyi üçün onları üstələyir. */
@@ -173,6 +175,7 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
                  Burada təkrar statik düymə qoymuruq, yoxsa hər biri 2 dənə görünür.
                  Mövqeləri aşağıdakı CSS-də 4 düymə arasında bərabər bölünüb. -->
             <div class="pill" id="vipPill" style="left:25.7vw;display:none">0 gün</div>
+            <button class="ub" id="magazaBtn" type="button" style="left:36vw"><svg viewBox="0 0 24 24" style="stroke:#ffe9a8"><path d="M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/></svg></button>
             <button class="ub" id="ramkaAc" type="button" style="left:35.4vw"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg></button>
             <button class="ub" id="cixisBtn" style="left:74.2vw">
                 <svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
@@ -301,6 +304,7 @@ document.getElementById("ramkaAc").addEventListener("click", function (e) {
 </script>
     <script type="module" src="js/core/admin-bonus.js"></script>
     <script type="module" src="js/core/onlayn.js"></script>
+<script src="js/oyun/magaza.js?v=1"></script>
 <script src="js/core/jeton-ikon.js?v=1"></script>
 </body>
 </html>
