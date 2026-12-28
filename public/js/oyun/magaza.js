@@ -18,7 +18,6 @@
       ["Smayliklər", "Canlı hədiyyə və smayliklər", "😊", "#db2777,#f9a8d4", smayl]]],
     ["Qoru və üstünlük qazan", [
       ["Məftununu kilidlə", "Başqası məftun ola bilməsin", "🔒", "#be123c,#fb7185", null],
-      ["Reytinqi dondur", "Xalların dəyişməsin", "❄️", "#0284c7,#38bdf8", null],
       ["VIP", "Xüsusi imtiyazlar", "👑", "#6d28d9,#a855f7", urek],
       ["Gizli rejim", "Profilini gizli saxla", "🎭", "#64748b,#94a3b8", null]]]
   ];
@@ -40,6 +39,8 @@
 #mgz .kart b{display:block;font-size:3.9vw;margin-bottom:1.5vw}
 #mgz .kart small{display:block;width:62%;font-size:2.8vw;line-height:1.35}
 #mgz .kart i{position:absolute;right:2vw;bottom:3vw;font-style:normal;font-size:10vw}
+#mgz .dondur{display:block;width:60vw;margin:0 auto 4vw;padding:0;border:0;background:none;border-radius:3.2vw;box-shadow:0 2vw 6vw #2b7fb055;overflow:hidden}
+#mgz .dondur img{display:block;width:100%;height:auto;aspect-ratio:528/783}
 #mgz .msj{position:fixed;left:50%;bottom:10vw;transform:translateX(-50%);width:max-content;max-width:86vw;background:#222c;color:#fff;padding:3vw 5vw;border-radius:6vw;font-size:3.6vw;text-align:center}`;
   document.head.appendChild(css);
 
@@ -48,6 +49,7 @@
     el.id = "mgz";
     const balans = Number((window.__menProfil || {}).jetons) || 0;
     el.innerHTML = `<div class="bas">🛍️ Mağaza<button class="x">✕</button></div>
+      <button class="dondur" type="button"><img src="images/magaza/reytinq-dondur.webp" alt="Reytinqi dondur: xalların dəyişməsin" draggable="false"></button>
       <div class="bal"><div>Balansın:<b>${J} ${balans}</b></div><button class="al">+ Jeton al</button></div>
       <div class="banner" data-ramka>Yeni ramkalar ›<span>🖼️</span></div>
       <input type="search" placeholder="🔍 Nə axtarırsan?">` +
@@ -64,6 +66,7 @@
       e.stopPropagation();
       if (e.target.closest(".x")) return el.remove();
       if (e.target.closest(".al")) return mesaj("Jeton almaq üçün Adminlə əlaqə saxlayın");
+      if (e.target.closest(".dondur")) return mesaj("Tezliklə əlavə olunacaq");
       if (e.target.closest("[data-ramka]")) return kec(ramka);
       const k = e.target.closest("[data-k]");
       if (!k) return;
