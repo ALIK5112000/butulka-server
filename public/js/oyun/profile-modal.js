@@ -302,7 +302,7 @@ const xalVer = (uid, sahe, n = 1, sync = null) => {
       extra[key] = sync.v;
     }
 
-    if (aktivDonmaVarmi(d, sahe)) {
+    if (aktivDonmaVarmi(d, sahe) || vaxtMs(d.xalKilidi?.[sahe]) > Date.now()) {
       if (sync) tx.update(uRef, extra);
       return;
     }
@@ -409,7 +409,7 @@ async function meftunOl(hedef) {
     }
     yaz(hedef, "meftunUid", me);
     yaz(hedef, "meftunOdenis", q);
-    yaz(hedef, "meftunQiymet", q + 1);
+    if (!(vaxtMs(h.xalKilidi?.meftunQiymet) > Date.now())) yaz(hedef, "meftunQiymet", q + 1);
     info.metn = "💘 " + (m.username || "Oyunçu") + ", " + (h.username || "Oyunçu") + " adlı oyunçuya məftun oldu (" + q + " ❤️)";
     info.tip = "ol"; info.hedef = hedef; info.q = q; info.ad = m.username || "Oyunçu"; info.avatar = m.avatar || "";
   });

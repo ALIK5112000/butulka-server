@@ -388,7 +388,9 @@ async function jestIsle(g) {
       const freezeUntil = num(d.freeze_smiles);
       const now = Date.now();
 
-      if (freezeUntil > now) {
+      if (num(d.xalKilidi?.smiles) > now) {
+        tx.update(r, { smileBal: nextBal });
+      } else if (freezeUntil > now) {
         tx.update(r, { smileBal: nextBal, smiles: 0 });
       } else if (freezeUntil > 0 && freezeUntil <= now) {
         const restored = num(d.saved_smiles) + g.q;

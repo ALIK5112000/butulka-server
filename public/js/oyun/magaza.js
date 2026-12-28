@@ -66,7 +66,7 @@
       e.stopPropagation();
       if (e.target.closest(".x")) return el.remove();
       if (e.target.closest(".al")) return mesaj("Jeton almaq üçün Adminlə əlaqə saxlayın");
-      if (e.target.closest(".dondur")) return mesaj("Tezliklə əlavə olunacaq");
+      if (e.target.closest(".dondur")) return window.ReytinqDondur ? (el.remove(), window.ReytinqDondur.ac()) : mesaj("Yüklənir, bir az sonra toxun");
       if (e.target.closest("[data-ramka]")) return kec(ramka);
       const k = e.target.closest("[data-k]");
       if (!k) return;
