@@ -550,6 +550,10 @@
                         <div class="sub-title">Qiymət və müddət</div>
                         <input type="number" id="mqQiymet" class="inp" min="1" placeholder="Qiymət (jeton)">
                         <input type="number" id="mqGun" class="inp" min="1" max="365" placeholder="Müddət (gün)">
+                        <div class="sub-title">⏳ Vaxtı uzat qiymətləri (jeton)</div>
+                        <div class="hint">30 gün</div><input type="number" id="mqU30" class="inp" min="1" placeholder="30 gün qiyməti">
+                        <div class="hint">90 gün</div><input type="number" id="mqU90" class="inp" min="1" placeholder="90 gün qiyməti">
+                        <div class="hint">360 gün</div><input type="number" id="mqU360" class="inp" min="1" placeholder="360 gün qiyməti">
                         <button type="button" class="btn c-green w-100" onclick="masaQiymetYaz()">Yadda saxla</button>
                     </div>
                     <p class="hint">Oyunçuya pulsuz masa ver, müddətini uzat, parolunu dəyiş və ya masanı geri al. Parollar gizli saxlanır, köhnə parolu görmək olmur.</p>
@@ -1276,13 +1280,18 @@
                 const x = s.val() || {};
                 document.getElementById("mqQiymet").value = x.qiymet || 5000;
                 document.getElementById("mqGun").value = x.gun || 30;
+                document.getElementById("mqU30").value = x.uzat30 || 3000;
+                document.getElementById("mqU90").value = x.uzat90 || 8000;
+                document.getElementById("mqU360").value = x.uzat360 || 25000;
             }, (e) => console.warn(e));
         }
         window.masaQiymetYaz = async function() {
             const qiymet = Number(document.getElementById("mqQiymet").value);
             const gun = Number(document.getElementById("mqGun").value);
             if (!Number.isInteger(qiymet) || qiymet < 1 || !Number.isInteger(gun) || gun < 1 || gun > 365) return alert("Qiymət və günü düzgün yazın.");
-            try { await set(ref(rtdb, "sistem/masaQiymet"), { qiymet, gun }); alert("✅ Yadda saxlanıldı."); }
+            const [uzat30, uzat90, uzat360] = ["mqU30", "mqU90", "mqU360"].map(i => Number(document.getElementById(i).value));
+            if (![uzat30, uzat90, uzat360].every(q => Number.isInteger(q) && q > 0)) return alert("Uzatma qiymətlərini düzgün yazın.");
+            try { await set(ref(rtdb, "sistem/masaQiymet"), { qiymet, gun, uzat30, uzat90, uzat360 }); alert("✅ Yadda saxlanıldı."); }
             catch (e) { alert("Xəta: " + e.message); }
         };
 
