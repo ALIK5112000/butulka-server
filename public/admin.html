@@ -227,49 +227,27 @@
             </div>
 
             <!-- 1. OYUNÇULAR -->
-            <div class="acc-item" data-roles="admin" data-page="players" data-group="OYUNÇULAR" data-icon="👥" data-title="Oyunçular">
-                <h2 class="page-head">👥 Oyunçular</h2>
-
-                <div id="plCard" style="display:none;">
-                    <button class="btn c-gray" onclick="closePlayer()" style="margin-bottom:10px;">← Siyahı</button>
-                    <div id="plInfo" class="sub-box"></div>
-                    <input type="hidden" id="jetonTargetInp"><input type="hidden" id="bonusTargetInp"><input type="hidden" id="rateSearchInp">
-                    <input type="hidden" id="idFindInp"><input type="hidden" id="banIdInp"><input type="hidden" id="muteIdInp"><input type="hidden" id="roleTargetInp">
-                    <div id="idFindPreview" style="display:none;"></div>
-
-                    <div class="sub-box" data-subroles="admin,adminka,dealer">
-                        <div class="sub-title">🪙 Balans</div>
-                        <div class="row-inp"><input type="number" id="jetonAmountInp" class="inp" placeholder="Jeton miqdarı"><button class="btn c-green" onclick="sendCurrency('jetons','jetonTargetInp','jetonAmountInp','Jeton')">Jeton ver</button></div>
-                        <div class="row-inp"><input type="number" id="bonusAmountInp" class="inp" placeholder="Bonus (ürək) miqdarı"><button class="btn c-blue" onclick="sendCurrency('hearts','bonusTargetInp','bonusAmountInp','Bonus')">Bonus ver</button></div>
+            <div class="acc-item" data-roles="admin" data-page="jetonbonus" data-group="İQTİSADİYYAT" data-icon="🪙" data-title="Jeton Bonus">
+                <h2 class="page-head">🪙 Jeton Bonus</h2>
+                <div class="acc-body">
+                    <input type="text" id="jbSearch" class="inp" placeholder="Oyunçunun adı və ya ID-si..." oninput="oyAxtar('jb')">
+                    <div id="jbList"></div>
+                    <div id="jbCard"></div>
+                    <div id="jbForm" style="display:none;">
+                        <input type="hidden" id="jbSel">
+                        <div class="row-inp"><input type="number" id="jbJeton" class="inp" placeholder="Jeton miqdarı"><button class="btn c-green" onclick="sendCurrency('jetons','jbSel','jbJeton','Jeton')">Jeton göndər</button></div>
+                        <div class="row-inp"><input type="number" id="jbBonus" class="inp" placeholder="Bonus (ürək) miqdarı"><button class="btn c-blue" onclick="sendCurrency('hearts','jbSel','jbBonus','Bonus')">Bonus göndər</button></div>
                     </div>
-                    <div class="sub-box" data-subroles="admin,adminka">
-                        <div class="sub-title">🏆 Reytinqlər</div>
-                        <div id="ratingUserPanel"></div>
-                    </div>
-                    <div class="sub-box" data-subroles="admin,adminka,mod">
-                        <div class="sub-title">🚫 Moderasiya</div>
-                        <div class="g-2" data-subroles="admin,adminka,mod" style="margin-bottom:7px;"><button class="btn c-red" onclick="setBanDays(1)">1 gün ban</button><button class="btn c-red" onclick="setBanDays(7)">7 gün ban</button><button class="btn c-red" onclick="setBanStatus(true)">Daimi ban</button><button class="btn c-green" onclick="setBanStatus(false)">Banı aç</button></div>
-                        <div class="g-2"><button class="btn c-yellow" onclick="setChatMute(0.125)">3 saat sustur</button><button class="btn c-yellow" onclick="setChatMute(1)">1 gün sustur</button><button class="btn c-yellow" onclick="setChatMute(7)">7 gün sustur</button><button class="btn c-green" onclick="setChatMute(0)">Səsi aç</button></div>
-                    </div>
-                    <div class="sub-box" data-subroles="admin">
-                        <div class="sub-title">🆔 ID / xüsusi ad</div>
-                        <div class="row-inp"><input type="text" id="newIdValueInp" class="inp" placeholder="Yeni ID və ya ad"><button class="btn c-blue" onclick="updateUserCustomId()">Dəyiş</button></div>
-                    </div>
-                    <div class="sub-box" data-subroles="admin">
-                        <div class="sub-title">🎖️ Səlahiyyət</div>
-                        <div class="g-2"><button class="btn c-red" onclick="assignRole('adminka')">Adminka</button><button class="btn c-yellow" onclick="assignRole('mod')">Moderator</button><button class="btn c-gray" onclick="assignRole('user')">Geri al</button></div>
-                    </div>
-                    <button class="btn c-purple w-100" data-subroles="admin" onclick="openRibbon()">🎀 Bu oyunçuya lent</button>
                 </div>
+            </div>
 
-                <div id="plListBox">
-                    <input type="text" id="plSearch" class="inp" placeholder="Ad və ya ID ilə axtar..." oninput="plPage=0;renderPlayers()">
-                    <select id="plFilter" class="inp" onchange="plPage=0;renderPlayers()">
-                        <option value="all">Hamısı</option><option value="ban">🚫 Banlılar</option><option value="mute">🔇 Susdurulanlar</option><option value="staff">🎖️ Səlahiyyətlilər</option>
-                    </select>
-                    <div id="plCount" class="hint"></div>
-                    <div id="plList"></div>
-                    <div class="g-2"><button class="btn c-gray" id="plPrev" onclick="plPage--;renderPlayers()">← Əvvəlki</button><button class="btn c-gray" id="plNext" onclick="plPage++;renderPlayers()">Növbəti →</button></div>
+            <div class="acc-item" data-roles="admin" data-page="xal" data-group="OYUNÇULAR" data-icon="📈" data-title="Reytinq">
+                <h2 class="page-head">📈 Reytinq</h2>
+                <div class="acc-body">
+                    <input type="text" id="rtSearch" class="inp" placeholder="Oyunçunun adı və ya ID-si..." oninput="oyAxtar('rt')">
+                    <div id="rtList"></div>
+                    <div id="rtCard"></div>
+                    <div id="rtStats"></div>
                 </div>
             </div>
 
@@ -1904,53 +1882,114 @@
             });
         }
 
-        window.renderPlayers = function() {
-            const q = document.getElementById("plSearch").value.trim().toLowerCase();
-            const f = document.getElementById("plFilter").value;
-            const list = allUsers.filter(u =>
-                (!q || [u.username, u.id, u.customId].some(v => String(v || "").toLowerCase().includes(q))) &&
-                (f === "all" || (f === "ban" && isBanned(u)) || (f === "mute" && isMuted(u)) || (f === "staff" && ROLE_NAMES[u.role]))
-            ).sort((a, b) => String(a.username || "").localeCompare(String(b.username || ""), "az"));
-            const pages = Math.max(1, Math.ceil(list.length / PER));
-            window.plPage = Math.min(Math.max(0, window.plPage), pages - 1);
-            document.getElementById("plCount").textContent = `${list.length} oyunçu · səhifə ${window.plPage + 1}/${pages}`;
-            document.getElementById("plList").innerHTML = list.slice(window.plPage * PER, (window.plPage + 1) * PER).map(u => `
-                <div class="msg-row" data-uid="${esc(u.docId)}" onclick="openPlayer(this.dataset.uid)">
-                    <div style="flex:1;min-width:0;"><b>${esc(u.username)}</b>${tags(u)}<div class="hint" style="margin:0;">ID: ${shownId(u)}${myRole === "mod" ? "" : ` · 🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}`}</div></div>
-                    <span>›</span>
-                </div>`).join("") || '<div class="hint">Oyunçu tapılmadı.</div>';
-            document.getElementById("plPrev").disabled = window.plPage === 0;
-            document.getElementById("plNext").disabled = window.plPage >= pages - 1;
-            renderPlayerCard();
+        // ===== Jeton Bonus və Reytinq bölmələri =====
+        const XALLAR = [
+            ["kisses", "💋 Öpüş xalı", "freeze_kisses", "saved_kisses"],
+            ["music", "🎵 Musiqi xalı", "freeze_music", "saved_music"],
+            ["smiles", "😄 Smaylik xalı", "freeze_smiles", "saved_smiles"],
+            ["meftunQiymet", "💙 Məftun xalı"],
+            ["cutUrek", "💞 Cüt ürək xalı"]
+        ];
+        const secilen = { jb: null, rt: null };
+        const oyTap = (uid) => allUsers.find(u => u.docId === uid);
+
+        window.oyAxtar = function(p) {
+            const q = document.getElementById(p + "Search").value.trim().toLowerCase();
+            const list = q ? allUsers.filter(u => [u.username, u.id, u.customId].some(v => String(v || "").toLowerCase().includes(q))) : [];
+            list.sort((a, b) => Number([b.id, b.customId].some(v => String(v).toLowerCase() === q)) - Number([a.id, a.customId].some(v => String(v).toLowerCase() === q)));
+            document.getElementById(p + "List").innerHTML = list.slice(0, 8).map(u =>
+                `<div class="msg-row" data-uid="${esc(u.docId)}" onclick="oySec('${p}', this.dataset.uid)"><div style="flex:1;"><b>${esc(u.username)}</b><div class="hint" style="margin:0;">ID: ${shownId(u)}</div></div><span>›</span></div>`
+            ).join("") || (q ? '<div class="hint">Oyunçu tapılmadı.</div>' : "");
         };
 
-        function renderPlayerCard() {
-            const u = allUsers.find(x => x.docId === plUid);
-            document.getElementById("plCard").style.display = u ? "block" : "none";
-            document.getElementById("plListBox").style.display = u ? "none" : "block";
-            ["jetonTargetInp", "bonusTargetInp", "rateSearchInp", "idFindInp", "banIdInp", "muteIdInp", "roleTargetInp"]
-                .forEach(id => document.getElementById(id).value = u ? u.docId : "");
-            if (!u) return;
-            document.getElementById("plInfo").innerHTML = `<div style="font-size:18px;font-weight:800;">${esc(u.username)}</div>
-                <div class="hint">ID: ${shownId(u)}</div>${myRole === "mod" ? "" : `<div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div>`}<div style="margin-top:6px;">${tags(u)}</div>`;
-            searchRatingUser();
+        window.oySec = function(p, uid) {
+            secilen[p] = uid;
+            document.getElementById(p + "Search").value = "";
+            document.getElementById(p + "List").innerHTML = "";
+            if (p === "jb") {
+                document.getElementById("jbSel").value = uid;
+                document.getElementById("jbForm").style.display = "block";
+                document.getElementById("jbJeton").value = document.getElementById("jbBonus").value = "";
+                jbCiz();
+            } else rtCiz();
+        };
+
+        const oyBasliq = (u) => `<b style="font-size:17px;">${esc(u.username)}</b><div class="hint">ID: ${shownId(u)}</div>`;
+
+        function jbCiz() {
+            const u = oyTap(secilen.jb);
+            if (u) document.getElementById("jbCard").innerHTML = `<div class="sub-box">${oyBasliq(u)}<div>🪙 ${Number(u.jetons) || 0} · ❤️ ${Number(u.hearts) || 0}</div></div>`;
         }
 
-        window.openPlayer = function(uid) {
-            plUid = uid;
-            ["jetonAmountInp", "bonusAmountInp", "newIdValueInp"].forEach(id => document.getElementById(id).value = "");
-            document.getElementById("ratingUserPanel").innerHTML = "";
-            renderPlayerCard();
-            window.scrollTo(0, 0);
-        };
-        window.closePlayer = function() { plUid = null; renderPlayers(); };
-        window.openRibbon = function() {
-            const u = allUsers.find(x => x.docId === plUid);
+        // donmanın bitmə vaxtı və oyunçunun əsl xalı
+        function xalVeziyyeti(u, [f, , fk, sk]) {
+            const bitis = Math.max(Number(u.dondurulmusXallar?.[f]) || 0, fk ? Number(u[fk]) || 0 : 0);
+            const saxlanan = sk && Number(u[fk]) > 0 ? u[sk] : u.saxlanilanXallar?.[f];
+            return { bitis, donub: bitis > Date.now(), xal: Number(bitis ? (saxlanan ?? u[f]) : u[f]) || 0 };
+        }
+
+        function rtCiz() {
+            const u = oyTap(secilen.rt);
             if (!u) return;
-            document.getElementById("lentTargetInp").value = u.docId;
-            previewTarget("lentTargetInp", "lentPreview");
-            location.hash = "#/ribbon";
+            const box = document.getElementById("rtStats");
+            // yazılan, amma hələ göndərilməyən rəqəmlər itməsin
+            const yazilan = {};
+            if (box.dataset.uid === u.docId) box.querySelectorAll("input, select").forEach(e => yazilan[e.id] = e.value);
+            box.dataset.uid = u.docId;
+            document.getElementById("rtCard").innerHTML = `<div class="sub-box">${oyBasliq(u)}</div>`;
+            box.innerHTML = XALLAR.map(cfg => {
+                const [f, ad] = cfg, v = xalVeziyyeti(u, cfg);
+                const yer = 1 + allUsers.filter(x => x.docId !== u.docId && !x.reytinqGizli && !xalVeziyyeti(x, cfg).donub && (Number(x[f]) || 0) > v.xal).length;
+                const hal = v.donub
+                    ? `❄️ ${new Date(v.bitis).toLocaleDateString("az")} tarixinə qədər dondurulub`
+                    : `Reytinqdə yeri: ${u.reytinqGizli ? "gizli" : yer}`;
+                return `<div class="sub-box">
+                    <div class="sub-title">${ad}: ${v.xal}</div>
+                    <div class="hint">${hal}</div>
+                    <div class="row-inp"><input type="number" min="0" id="x_${f}" class="inp" placeholder="Yeni xal"><button class="btn c-blue" onclick="xalYaz('${f}')">Yaz</button></div>
+                    <div class="row-inp"><select id="g_${f}" class="inp"><option value="30">30 gün</option><option value="90">90 gün</option><option value="365">365 gün</option></select><button class="btn c-purple" onclick="xalDondur('${f}')">❄️ Dondur</button></div>
+                    ${v.donub ? `<button class="btn c-green w-100" onclick="xalAc('${f}')">Donmanı aç</button>` : ""}
+                </div>`;
+            }).join("");
+            Object.entries(yazilan).forEach(([id, val]) => { const e = document.getElementById(id); if (e) e.value = val; });
+        }
+
+        async function xalSaxla(u, deyisiklik, mesaj) {
+            try {
+                await updateDoc(doc(fsdb, "users", u.docId), deyisiklik);
+                alert("✅ " + mesaj);
+            } catch (e) { alert("Xəta: " + e.message); }
+        }
+
+        // donmanı yazan / silən sahələr
+        function donmaSaheleri([f, , fk, sk], bitis, xal) {
+            const d = { [f]: bitis ? 0 : xal, [`dondurulmusXallar.${f}`]: fk ? 0 : bitis, [`saxlanilanXallar.${f}`]: fk || !bitis ? 0 : xal };
+            if (fk) { d[fk] = bitis; d[sk] = bitis ? xal : 0; }
+            return d;
+        }
+
+        window.xalYaz = function(f) {
+            const u = oyTap(secilen.rt), cfg = XALLAR.find(c => c[0] === f);
+            const val = parseInt(document.getElementById("x_" + f).value, 10);
+            if (!u || isNaN(val) || val < 0) return alert("Düzgün xal yazın!");
+            const v = xalVeziyyeti(u, cfg);
+            document.getElementById("x_" + f).value = "";
+            xalSaxla(u, donmaSaheleri(cfg, v.donub ? v.bitis : 0, val), `${cfg[1]}: ${val}`);
         };
+
+        window.xalDondur = function(f) {
+            const u = oyTap(secilen.rt), cfg = XALLAR.find(c => c[0] === f);
+            const gun = Number(document.getElementById("g_" + f).value);
+            if (!u || !confirm(`${u.username}: ${cfg[1]} ${gun} gün dondurulsun?`)) return;
+            xalSaxla(u, donmaSaheleri(cfg, Date.now() + gun * 86400000, xalVeziyyeti(u, cfg).xal), `${gun} günlük donduruldu`);
+        };
+
+        window.xalAc = function(f) {
+            const u = oyTap(secilen.rt), cfg = XALLAR.find(c => c[0] === f);
+            if (u) xalSaxla(u, donmaSaheleri(cfg, 0, xalVeziyyeti(u, cfg).xal), "Donma açıldı");
+        };
+
+        window.renderPlayers = function() { jbCiz(); rtCiz(); };
 
         init();
     </script>
