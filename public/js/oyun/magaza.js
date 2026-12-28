@@ -17,7 +17,6 @@
       ["Bonus ürək", "Ürək al, hədiyyə göndər", "💝", "#7c3aed,#c084fc", urek],
       ["Smayliklər", "Canlı hədiyyə və smayliklər", "😊", "#db2777,#f9a8d4", smayl]]],
     ["Qoru və üstünlük qazan", [
-      ["Reytinqi dondur", "Xalların dəyişməsin", "❄️", "#b79a63,#93784a", null, "images/magaza/reytinq-dondur.webp"],
       ["Məftununu kilidlə", "Başqası məftun ola bilməsin", "🔒", "#be123c,#fb7185", null],
       ["VIP", "Xüsusi imtiyazlar", "👑", "#6d28d9,#a855f7", urek],
       ["Gizli rejim", "Profilini gizli saxla", "🎭", "#64748b,#94a3b8", null]]]
@@ -35,13 +34,13 @@
 #mgz .banner span{font-size:16vw}
 #mgz input{width:100%;border:.3vw solid #e4dfea;border-radius:8vw;padding:3.5vw 5vw;font-size:4vw;background:#fff}
 #mgz h3{font-size:4.6vw;margin:5vw 0 3vw}
-#mgz .tor{display:flex;gap:2.6vw;overflow-x:auto;margin:0 -4vw;padding:0 4vw 1vw;scrollbar-width:none}
-#mgz .tor::-webkit-scrollbar{display:none}
-#mgz .kart{flex:0 0 23vw;height:38vw;display:flex;flex-direction:column;border:0;border-radius:3vw;padding:2vw;text-align:left;color:#fff;font-family:inherit;overflow:hidden}
-#mgz .kart i{display:flex;align-items:center;justify-content:center;width:100%;height:18vw;flex:none;font-style:normal;font-size:12vw}
-#mgz .kart i img{width:19vw;height:18.5vw;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
-#mgz .kart b{display:block;margin-top:auto;font-size:3.1vw;line-height:1.2;margin-bottom:.8vw}
-#mgz .kart small{display:block;font-size:2.4vw;line-height:1.3}
+#mgz .tor{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+#mgz .kart{position:relative;min-height:25vw;border:0;border-radius:4.5vw;padding:3.5vw;text-align:left;color:#fff;font-family:inherit}
+#mgz .kart b{display:block;font-size:3.9vw;margin-bottom:1.5vw}
+#mgz .kart small{display:block;width:62%;font-size:2.8vw;line-height:1.35}
+#mgz .kart i{position:absolute;right:2vw;bottom:3vw;font-style:normal;font-size:10vw}
+#mgz .dondur{display:block;width:60vw;margin:0 auto 4vw;padding:0;border:0;background:none;border-radius:3.2vw;box-shadow:0 2vw 6vw #2b7fb055;overflow:hidden}
+#mgz .dondur img{display:block;width:100%;height:auto;aspect-ratio:528/783}
 #mgz .msj{position:fixed;left:50%;bottom:10vw;transform:translateX(-50%);width:max-content;max-width:86vw;background:#222c;color:#fff;padding:3vw 5vw;border-radius:6vw;font-size:3.6vw;text-align:center}`;
   document.head.appendChild(css);
 
@@ -50,11 +49,12 @@
     el.id = "mgz";
     const balans = Number((window.__menProfil || {}).jetons) || 0;
     el.innerHTML = `<div class="bas">🛍️ Mağaza<button class="x">✕</button></div>
+      <button class="dondur" type="button"><img src="images/magaza/reytinq-dondur.webp" alt="Reytinqi dondur: xalların dəyişməsin" draggable="false"></button>
       <div class="bal"><div>Balansın:<b>${J} ${balans}</b></div><button class="al">+ Jeton al</button></div>
       <div class="banner" data-ramka>Yeni ramkalar ›<span>🖼️</span></div>
       <input type="search" placeholder="🔍 Nə axtarırsan?">` +
-      BOLMELER.map(([bas, l], i) => `<section><h3>${bas}</h3><div class="tor">${l.map(([ad, izah, ikon, r, , sekil], k) =>
-        `<button class="kart" data-k="${i}-${k}" style="background:linear-gradient(135deg,${r})"><i>${sekil ? `<img src="${sekil}" alt="" onerror="this.replaceWith('${ikon}')">` : ikon}</i><b>${ad}</b><small>${izah}</small></button>`).join("")}</div></section>`).join("");
+      BOLMELER.map(([bas, l], i) => `<section><h3>${bas}</h3><div class="tor">${l.map(([ad, izah, ikon, r], k) =>
+        `<button class="kart" data-k="${i}-${k}" style="background:linear-gradient(135deg,${r})"><b>${ad} ›</b><small>${izah}</small><i>${ikon}</i></button>`).join("")}</div></section>`).join("");
     document.body.appendChild(el);
     const mesaj = (t) => {
       const m = document.createElement("div");
@@ -66,6 +66,7 @@
       e.stopPropagation();
       if (e.target.closest(".x")) return el.remove();
       if (e.target.closest(".al")) return mesaj("Jeton almaq üçün Adminlə əlaqə saxlayın");
+      if (e.target.closest(".dondur")) return window.ReytinqDondur ? (el.remove(), window.ReytinqDondur.ac()) : mesaj("Yüklənir, bir az sonra toxun");
       if (e.target.closest("[data-ramka]")) return kec(ramka);
       const k = e.target.closest("[data-k]");
       if (!k) return;
