@@ -146,6 +146,17 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
 <!-- Yükləmə ekranının içini js/oyun/yukleme.js özü qurur (neon başlıq, butulka, panel, ikonlar).
      Burada yalnız boş qab və fon qalır ki, JS işləyənə qədər qara ekran görünməsin. -->
 <div id="yuklemeEkrani" class="ekran aktiv" style="background:#12082b url('images/yukleme.webp') center/cover no-repeat"></div>
+<script>
+// MASA KEÇİDİ: masa dəyişəndə yükləmə ekranı göstərilmir, oyun ekranı dərhal açılır.
+(function () {
+    try {
+        if (sessionStorage.getItem("masaKecidiNoYukleme") !== "1") return;
+    } catch (e) { return; }
+    var st = document.createElement("style");
+    st.textContent = "html body #yuklemeEkrani{display:none !important}";
+    document.head.appendChild(st);
+})();
+</script>
 
 <div id="oyunEkrani" class="ekran">
     <div id="taxta">
@@ -269,6 +280,17 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
         </div>
     </div>
 </div>
+
+<script>
+// Masa keçidində oyun ekranı dərhal görünür, fon da gözləmədən qoyulur
+(function () {
+    try {
+        if (sessionStorage.getItem("masaKecidiNoYukleme") !== "1") return;
+    } catch (e) { return; }
+    document.getElementById("oyunEkrani").classList.add("aktiv");
+    document.getElementById("taxta").style.backgroundImage = 'url("images/masa/fon.webp")';
+})();
+</script>
 
 <script src="js/oyun/masafon.js?v=9"></script>
 <script type="module" src="js/oyun/masafon-baglanti.js?v=8"></script>
