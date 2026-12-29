@@ -2,7 +2,7 @@ import { rtdb, fsdb } from "../core/firebase.js";
 import { MASA_NOMRESI } from "../core/config.js";
 import { cariOyuncu } from "./yardimci.js";
 import { ref, get, set, remove, onValue, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc, getDocs, collection, query, where, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const cari = cariOyuncu() || {};
 const HEFTE = 7 * 86400000;
@@ -131,6 +131,66 @@ if (cari.docId) {
   }, 2500);
 }
 
+// ---------- Dostu / tanışı siyahıdan silmək ----------
+const silinen = new Set();               // silinmə gedərkən siyahıda görünməsin
+const SIL_GOZLEME = 2000;                // "Sil" və X 2 saniyə görünür
+const IK_ZIBIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+const IK_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+(function () {
+  if (document.getElementById("dsilStil")) return;
+  const st = document.createElement("style");
+  st.id = "dsilStil";
+  st.textContent = `
+.dsil{flex:none;display:flex;justify-content:center;align-items:center;gap:1.1vw;width:15.8vw;margin-right:7.6vw}
+.dsil button{flex:none;border:0;padding:0;margin:0;height:6.2vw;width:6.2vw;border-radius:50%;background:#f2f2f4;color:#8b8b90;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dsil button svg{width:3.6vw;height:3.6vw;pointer-events:none}
+.dsil .ds-sil{width:8.4vw;border-radius:4vw;background:#ff3b30;color:#fff;font:700 2.9vw Roboto,Arial,sans-serif;box-shadow:0 .6vw 1.6vw rgba(255,59,48,.35)}
+.dsil [hidden]{display:none}`;
+  document.head.appendChild(st);
+})();
+
+async function dostuSil(u) {
+  silinen.add(u);
+  try {
+    // köhnə yazılarda docId əvəzinə rəqəmli id ola bilər
+    const acar = new Set([String(u)]);
+    try {
+      const t = (await getDoc(doc(fsdb, "users", u))).data() || {};
+      if (t.id != null) acar.add(String(t.id));
+    } catch (e) {}
+    const uygun = (x) => {
+      const v = x && typeof x === "object" ? (x.docId || x.uid || x.id) : x;
+      return acar.has(String(v));
+    };
+
+    const menRef = doc(fsdb, "users", cari.docId);
+    const p = (await getDoc(menRef)).data() || {};
+    const deyis = {};
+    DOST_SAHELERI.forEach((k) => {
+      if (Array.isArray(p[k]) && p[k].some(uygun)) deyis[k] = p[k].filter((x) => !uygun(x));
+    });
+    if (Object.keys(deyis).length) await updateDoc(menRef, deyis);
+
+    let alt = [];
+    try { alt = (await getDocs(collection(fsdb, "users", cari.docId, "friends"))).docs; } catch (e) {}
+    await Promise.all(alt
+      .filter((d) => { const x = d.data() || {}; return acar.has(String(x.docId || x.uid || d.id)); })
+      .map((d) => deleteDoc(d.ref)));
+
+    await remove(ref(rtdb, `tanis/${cari.docId}/${u}`));
+
+    dostIds = dostIds.filter((x) => x !== u); lsYaz(K_DOST, dostIds);
+    delete tanisKesh[u]; lsYaz(K_TANIS, tanisKesh);
+    return true;
+  } catch (e) {
+    console.error("Dost silinmədi:", e);
+    return false;
+  } finally {
+    silinen.delete(u);
+  }
+}
+
 // ---------- Pəncərədəki "Dostlar və tanışlar" siyahısı ----------
 export function dostBolmesi(box, gir, IK_O, IK_Q) {
   let olu = false;
@@ -152,10 +212,33 @@ export function dostBolmesi(box, gir, IK_O, IK_Q) {
   }
   function yarat(u, p) {
     const r = document.createElement("div"); r.className = "sira";
-    r.innerHTML = `<div class="dfoto"></div><div class="mad"></div><div class="say"><span>${IK_O}<b class="so">0</b></span><span>${IK_Q}<b class="sq">0</b></span></div>`;
+    r.innerHTML = `<div class="dfoto"></div><div class="mad"></div><div class="dsil"><button type="button" class="ds-zibil" aria-label="Dostlardan sil">${IK_ZIBIL}</button><button type="button" class="ds-sil" hidden>Sil</button><button type="button" class="ds-x" aria-label="Ləğv et" hidden>${IK_X}</button></div><div class="say"><span>${IK_O}<b class="so">0</b></span><span>${IK_Q}<b class="sq">0</b></span></div>`;
     r.querySelector(".mad").textContent = p.ad;
     const s = { el: r, masa: null, say: null };
-    r.onclick = () => gir(s.masa);
+    // zibil qutusu: toxunanda "Sil" və X çıxır, 2 saniyə sonra özü bağlanır
+    const qutu = r.querySelector(".dsil");
+    const zibil = qutu.querySelector(".ds-zibil"), silBtn = qutu.querySelector(".ds-sil"), xBtn = qutu.querySelector(".ds-x");
+    const tesdiq = (ac) => {
+      clearTimeout(s.vaxt);
+      zibil.hidden = ac; silBtn.hidden = !ac; xBtn.hidden = !ac;
+      if (ac) s.vaxt = setTimeout(() => tesdiq(false), SIL_GOZLEME);
+    };
+    qutu.addEventListener("pointerdown", (e) => e.stopPropagation());   // düyməyə basanda sətirdə dalğa effekti olmasın
+    const sil_ = async () => {
+      clearTimeout(s.vaxt);
+      const silinir = dostuSil(u);
+      ciz();                                                       // sətir dərhal yox olur
+      await silinir;
+      ciz();                                                       // alınmasa sətir geri qayıdır
+    };
+    // masalar.js sətirdəki BÜTÜN toxunuşları r.onclick-ə yönəldir, ona görə düymələr burada ayrılır
+    r.onclick = (e) => {
+      const t = e && e.target;
+      if (!t || !t.closest(".dsil")) return gir(s.masa);
+      if (t.closest(".ds-zibil")) tesdiq(true);
+      else if (t.closest(".ds-x")) tesdiq(false);
+      else if (t.closest(".ds-sil")) sil_();
+    };
     const foto = r.querySelector(".dfoto");
     const goster = (a) => { if (a) foto.style.backgroundImage = `url("${String(a).replace(/"/g, "%22")}")`; };
     goster(avLS[u]);                                               // şəkil telefondan dərhal
@@ -181,7 +264,7 @@ export function dostBolmesi(box, gir, IK_O, IK_Q) {
     const pre = preKesh;
     const hamisi = new Set([...dostIds, ...Object.keys(tanisKesh).filter((k) => Date.now() - tanisKesh[k] < HEFTE)]);
     // bloklanmış oyunçular siyahıda görünmür (profil-kart.js window.blokluMu verir)
-    const siya = [...hamisi].filter((u) => u !== cari.docId && pre[u] && prezansTaze(pre[u]) && !(window.blokluMu && window.blokluMu(u)));   // köhnə qalmış yazılar sayılmır
+    const siya = [...hamisi].filter((u) => u !== cari.docId && !silinen.has(u) && pre[u] && prezansTaze(pre[u]) && !(window.blokluMu && window.blokluMu(u)));   // köhnə qalmış yazılar sayılmır
     if (!siya.length) {
       [...satir.keys()].forEach(sil);
       box.innerHTML = '<div class="bos">Hazırda oyunda dost və ya tanış yoxdur</div>';
