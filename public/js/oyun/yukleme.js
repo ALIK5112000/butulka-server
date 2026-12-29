@@ -12,50 +12,50 @@ html body #yuklemeEkrani.yk{
 }
 #yuklemeEkrani.yk *{box-sizing:border-box}
 
-/* başlıq */
-#yuklemeEkrani .yk-baslik{text-align:center;z-index:3;position:relative}
-#yuklemeEkrani .neon-sozu{
-  font-weight:900;font-size:min(16vw,80px);line-height:1;letter-spacing:.02em;
-  display:flex;justify-content:center;margin:0;color:#fff;
+/* brend yazısı: ekranın yuxarısında, tərpənmir, yalnız rəngi parıldayır */
+#yuklemeEkrani .yk-brend{
+  position:absolute;left:0;right:0;top:9%;
+  text-align:center;z-index:3;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(255,184,60,.45));
 }
-#yuklemeEkrani .neon-sozu.kicik{font-size:min(13vw,66px);margin-top:.08em}
-#yuklemeEkrani .neon-sozu span{
-  display:inline-block;color:#fff;
-  text-shadow:0 0 6px #fff,0 0 14px #d9b8ff,0 0 28px #b36bff,0 0 50px #8a3dff,0 0 80px #6a1fe0;
-  animation:ykParilda 2.2s ease-in-out infinite,ykYellen 3.2s ease-in-out infinite;
-  animation-delay:var(--d),var(--d);
+#yuklemeEkrani .yk-ad,#yuklemeEkrani .yk-seher{
+  background-size:250% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:ykParilti 2.8s linear infinite;
 }
-#yuklemeEkrani .neon-sozu span:nth-child(3n){
-  animation:ykParilda 2.2s ease-in-out infinite,ykYellen 3.2s ease-in-out infinite,ykTitre 5s linear infinite;
-  animation-delay:var(--d),var(--d),var(--d);
+#yuklemeEkrani .yk-ad{
+  font-size:min(14.5vw,74px);line-height:1.15;font-style:italic;letter-spacing:.01em;padding:0 .12em;
+  display:inline-block;
+  background-image:linear-gradient(105deg,#c98a12 0%,#ffd45a 30%,#fffbe6 45%,#ffd45a 58%,#c98a12 80%,#ffd45a 100%);
 }
-@keyframes ykParilda{
-  0%,100%{filter:brightness(1);text-shadow:0 0 6px #fff,0 0 14px #d9b8ff,0 0 28px #b36bff,0 0 50px #8a3dff}
-  50%{filter:brightness(1.45);text-shadow:0 0 10px #fff,0 0 24px #f0d9ff,0 0 48px #c27dff,0 0 90px #9b4dff,0 0 130px #7a2cf0}
+#yuklemeEkrani .yk-alt-setir{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px}
+#yuklemeEkrani .yk-alt-setir i{width:14vw;max-width:70px;height:2px;background:linear-gradient(90deg,transparent,#ffd45a)}
+#yuklemeEkrani .yk-alt-setir i:last-child{transform:scaleX(-1)}
+#yuklemeEkrani .yk-seher{
+  font-size:min(9vw,46px);line-height:1.2;letter-spacing:.38em;padding-left:.38em;
+  background-image:linear-gradient(105deg,#19b8c9 0%,#5ff0ff 30%,#ffffff 45%,#5ff0ff 58%,#19b8c9 80%,#5ff0ff 100%);
 }
-@keyframes ykYellen{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes ykTitre{0%,92%,100%{opacity:1}94%{opacity:.4}96%{opacity:1}98%{opacity:.55}}
-
-/* ikonlar (kənarlarda üzən) */
-#yuklemeEkrani .yk-naxis{position:absolute;inset:0;z-index:1;pointer-events:none}
-#yuklemeEkrani .yk-naxis span{
-  position:absolute;font-size:min(9vw,40px);opacity:.7;
-  filter:saturate(.7) drop-shadow(0 0 8px #b36bff);
-  animation:ykUz 4s ease-in-out infinite;animation-delay:var(--d);
+/* emblem: images/yukleme-emblem.webp (tərpənmir, yalnız üstündən parıltı keçir) */
+#yuklemeEkrani .yk-emblem{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:2;
+  width:min(58.5vw,32vh,300px);aspect-ratio:1;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(255,184,60,.35));
 }
-@keyframes ykUz{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
-
-/* butulka */
-#yuklemeEkrani .yk-butulka{
-  z-index:2;font-size:min(30vw,150px);line-height:1;
-  filter:drop-shadow(0 0 18px #b36bff) drop-shadow(0 0 40px #8a3dff);
-  animation:ykFir 6s ease-in-out infinite;
+#yuklemeEkrani .yk-emblem img{display:block;width:100%;height:100%}
+#yuklemeEkrani .yk-emblem i{
+  position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,250,225,.45) 50%,transparent 60%) 100% 0/300% 100% no-repeat;
+  -webkit-mask:url("images/yukleme-emblem.webp") center/100% 100% no-repeat;
+  mask:url("images/yukleme-emblem.webp") center/100% 100% no-repeat;
+  animation:ykEmblem 2.8s linear infinite;
 }
-@keyframes ykFir{0%{transform:rotate(-25deg) scale(1)}50%{transform:rotate(25deg) scale(1.08)}100%{transform:rotate(-25deg) scale(1)}}
+@keyframes ykEmblem{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes ykParilti{from{background-position:100% 0}to{background-position:-66.67% 0}}
 
 /* şüşə panel */
 #yuklemeEkrani .yk-panel{
-  width:76%;max-width:420px;padding:14px 18px 16px;border-radius:40px;z-index:3;
+  margin-top:auto;width:76%;max-width:420px;padding:14px 18px 16px;border-radius:40px;z-index:3;
   background:rgba(255,255,255,.12);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border:1.5px solid rgba(255,255,255,.35);
@@ -77,13 +77,6 @@ html body #yuklemeEkrani.yk{
 }
 `;
 
-// emoji, sol%, yuxarı%
-const YK_IKONLAR = [
-  ["🍾", 6, 5], ["💋", 28, 6], ["🎁", 58, 5], ["👑", 82, 6],
-  ["🎁", 5, 28], ["🍾", 5, 50], ["🎵", 6, 70],
-  ["❤️", 85, 28], ["👑", 84, 50], ["💋", 84, 68], ["❤️", 85, 82],
-];
-
 function yukleEkraniniQur() {
   const ye = document.getElementById("yuklemeEkrani");
   if (!ye) return;
@@ -97,26 +90,16 @@ function yukleEkraniniQur() {
 
   ye.classList.add("aktiv", "yk");
   ye.innerHTML = `
-    <div class="yk-naxis">${YK_IKONLAR.map(
-      ([e, x, y], i) =>
-        `<span style="left:${x}%;top:${y}%;--d:${(i * 0.35).toFixed(2)}s">${e}</span>`
-    ).join("")}</div>
-    <div class="yk-baslik">
-      <div class="neon-sozu" data-text="BUTULKA"></div>
-      <div class="neon-sozu kicik" data-text="BAKU"></div>
+    <div class="yk-brend">
+      <div class="yk-ad">BUTULKA</div>
+      <div class="yk-alt-setir"><i></i><span class="yk-seher">BAKU</span><i></i></div>
     </div>
-    <div class="yk-butulka">🍾</div>
+    <div class="yk-emblem"><img src="images/yukleme-emblem.webp" alt="" decoding="async" fetchpriority="high"><i></i></div>
     <div class="yk-panel">
       <div class="yk-yazi"><span>YÜKLƏNİR...</span><span id="ykFaiz">0%</span></div>
       <div class="yk-bar"><div id="ykDolu"></div></div>
     </div>
   `;
-
-  ye.querySelectorAll(".neon-sozu").forEach((el) => {
-    el.innerHTML = [...(el.dataset.text || "")]
-      .map((c, i) => `<span style="--d:${(i * 0.18).toFixed(2)}s">${c}</span>`)
-      .join("");
-  });
 
   // fon şəklini əvvəlcədən yüklə
   const im = new Image();
