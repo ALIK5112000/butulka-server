@@ -43,6 +43,7 @@
 
     <!-- Yükləmə ekranının fonu ilk növbədə yüklənir (ekran açılan kimi hazır görünsün) -->
     <link rel="preload" as="image" href="images/yukleme.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/yukleme-emblem.webp" type="image/webp" fetchpriority="high">
 
     <!-- Masa fonu və butulka səhifə açılan kimi yüklənməyə başlayır.
          Əvvəl #oyunEkrani gizli olduğu üçün brauzer fon şəklini yükləmə ekranı bitəndən sonra
@@ -143,7 +144,7 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
     </style>
 </head>
 <body>
-<!-- Yükləmə ekranının içini js/oyun/yukleme.js özü qurur (neon başlıq, butulka, panel, ikonlar).
+<!-- Yükləmə ekranının içini js/oyun/yukleme.js özü qurur (brend yazısı və panel).
      Burada yalnız boş qab və fon qalır ki, JS işləyənə qədər qara ekran görünməsin. -->
 <div id="yuklemeEkrani" class="ekran aktiv" style="background:#12082b url('images/yukleme.webp') center/cover no-repeat"></div>
 <script>
@@ -298,7 +299,7 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
 <script type="module" src="js/oyun/elan.js?v=2"></script>
 <script type="module" src="js/oyun/rol-lent.js?v=2"></script>
 <script type="module" src="js/oyun/olcu.js?v=3"></script>
-<script type="module" src="js/oyun/yukleme.js?v=6"></script>
+<script type="module" src="js/oyun/yukleme.js?v=9"></script>
 <script type="module" src="js/oyun/ruh.js?v=6"></script>
 <script type="module" src="js/oyun/panel.js?v=3"></script>
 <script type="module" src="js/oyun/raund.js?v=3"></script>
