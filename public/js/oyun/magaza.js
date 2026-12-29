@@ -7,6 +7,7 @@
   const urek = () => window.HeartShop && window.HeartShop.open();
   const smayl = () => window.SmaylPanel && window.SmaylPanel.ac();
   const idSatis = () => window.IdSatis && window.IdSatis.ac();
+  const meftunKilid = () => window.MeftunKilid && window.MeftunKilid.ac();
   const DONDUR = "reytinq-dondur.webp"; // .webp = şəkilli kart (images/magaza/)
   // [ad, izah, ikon, rənglər, açan funksiya (null = hələ yoxdur)]
   const BOLMELER = [
@@ -19,7 +20,7 @@
       ["Bonus ürək", "Ürək al, hədiyyə göndər", "💝", "#7c3aed,#c084fc", urek],
       ["Smayliklər", "Canlı hədiyyə və smayliklər", "😊", "#db2777,#f9a8d4", smayl]]],
     ["Qoru və üstünlük qazan", [
-      ["Məftununu kilidlə", "Başqası məftun ola bilməsin", "🔒", "#be123c,#fb7185", null],
+      ["Məftununu kilidlə", "Başqası məftun ola bilməsin", "meftun-kilidle.webp", "", meftunKilid],
       ["Reytinqi dondur", "Xalların dəyişməsin", DONDUR, "", null],
       ["VIP", "Xüsusi imtiyazlar", "👑", "#6d28d9,#a855f7", urek],
       ["Gizli rejim", "Profilini gizli saxla", "🎭", "#64748b,#94a3b8", null]]]

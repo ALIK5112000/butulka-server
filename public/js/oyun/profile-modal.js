@@ -395,6 +395,7 @@ async function meftunOl(hedef) {
     const h = await al(hedef), m = await al(me);
     const q = Math.max(1, num(h.meftunQiymet));
     if (h.meftunUid === me) throw new Error("ARTIQ");
+    if (vaxtMs(h.meftunKilidi) > Date.now()) throw new Error("KILIDLI");   // məftun kilidlənib
     if (num(m.hearts) < q) throw new Error("YETMIR");
     const prev = h.meftunUid || null, odenen = num(h.meftunOdenis);
     if (prev) {
@@ -422,6 +423,7 @@ async function terkEt() {
   await meftunTx(async (al, yaz) => {
     const o = await al(me);
     if (!o.meftunUid) throw new Error("BOS");
+    if (vaxtMs(o.meftunKilidi) > Date.now()) throw new Error("KILIDLI");
     const q = Math.max(1, num(o.meftunQiymet));
     if (num(o.hearts) < q) throw new Error("YETMIR");
     const prev = o.meftunUid, odenen = num(o.meftunOdenis);
@@ -449,6 +451,9 @@ function chatYaz(info) {
     push(ref(rtdb, "bildirisler/" + info.hedef), { tip: info.tip, kimden: me, ad: info.ad || "Oyunçu", avatar: info.avatar || "", q: Number(info.q) || 0, vaxt: serverTimestamp() }).catch(() => {});
   }
 }
+
+/* Kilidlənmiş məftunun şəklinin küncündəki qırmızı qıfıl */
+const QIFIL_NISAN = '<span style="position:absolute;right:-1.6vw;bottom:-2vw;width:7vw;pointer-events:none;line-height:0"><svg viewBox="0 0 100 124"><path d="M27 58V34a23 23 0 0 1 46 0v24" fill="none" stroke="#8a5a12" stroke-width="14"/><path d="M27 58V34a23 23 0 0 1 46 0v24" fill="none" stroke="#f2c75c" stroke-width="9"/><path d="M50 120C22 100 5 84 5 66c0-13 10-22 22-22 10 0 19 6 23 14 4-8 13-14 23-14 12 0 22 9 22 22 0 18-17 34-45 54z" fill="#dc3545" stroke="#e9b54a" stroke-width="5" stroke-linejoin="round"/><ellipse cx="27" cy="61" rx="12" ry="7" transform="rotate(-35 27 61)" fill="#fff" opacity=".5"/><circle cx="50" cy="76" r="7" fill="#f2c75c"/><path d="M46 79h8l3 16H43z" fill="#f2c75c"/></svg></span>';
 
 /* ================= SIRA (real vaxt) ================= */
 const ov = document.createElement("div");
@@ -866,11 +871,16 @@ function ciz(d) {
   }
 
   const mOK = mVar && mD && mD.uid === d.meftunUid;
-  const sUser = [d.meftunUid || "", mOK ? mD.ad + "|" + mD.avatar + "|" + mD.qiz + "|" + mD.vip + "|" + topMu(mD.uid) + "|" + blokluMu(mD.uid) : "", menimdir, d.meftunUid === me].join("#");
+  const kilidli = vaxtMs(d.meftunKilidi) > Date.now();
+  const sUser = [kilidli, kilidli && !mVar ? (d.avatar || "") : "", d.meftunUid || "", mOK ? mD.ad + "|" + mD.avatar + "|" + mD.qiz + "|" + mD.vip + "|" + topMu(mD.uid) + "|" + blokluMu(mD.uid) : "", menimdir, d.meftunUid === me].join("#");
   if (sig.user !== sUser) {
     sig.user = sUser;
     let mAva, mAd;
-    if (!mVar) { mAva = IC.bosAva; mAd = "Məftun yoxdur"; }
+    if (!mVar && kilidli) {                       // özü-özünə məftun və kilidli: öz şəkli
+      mAva = '<img style="width:100%;height:100%;object-fit:cover;display:block" src="' + esc(blokluMu(ownerUid) ? IGNORE_IMG : (d.avatar || NOPHOTO)) + '" alt="" draggable="false" decoding="async" onerror="' + onerr + '">';
+      mAd = "Özünə məftundur";
+    }
+    else if (!mVar) { mAva = IC.bosAva; mAd = "Məftun yoxdur"; }
     else if (mOK) {
       mAva = '<img style="width:100%;height:100%;object-fit:cover;display:block" src="' + esc(blokluMu(mD.uid) ? IGNORE_IMG : (mD.avatar || NOPHOTO)) + '" alt="" draggable="false" decoding="async" onerror="' + onerr + '">';
       mAd = 'Məftun <u style="color:' + (topMu(mD.uid) ? TOP_RENG : adRengi(mD)) + '">' + esc(mD.ad) + "</u>";
@@ -881,8 +891,14 @@ function ciz(d) {
     else if (d.meftunUid === me) dugme = '<button class="pf-follow g" disabled>Məftunsan</button>';
     else dugme = '<button class="pf-follow" data-a="ol">Məftun ol</button>';
 
+    if (kilidli) {                                // kilid: düymələr sönük
+      if (menimdir && mVar) dugme = '<button class="pf-follow g" disabled>Tərk et</button>';
+      else if (!menimdir && d.meftunUid !== me) dugme = '<button class="pf-follow g" disabled>Məftun ol</button>';
+    }
+    const qifil = kilidli ? QIFIL_NISAN : "";
+
     ov.querySelector(".pf-userw").innerHTML =
-      '<div class="pf-user"><div class="pf-ava" style="overflow:hidden">' + mAva + "</div>" +
+      '<div class="pf-user"><div style="position:relative;flex:none"><div class="pf-ava" style="overflow:hidden">' + mAva + "</div>" + qifil + "</div>" +
       '<div class="pf-info"><div class="pf-name">' + mAd + "</div>" +
       '<div class="pf-heart"><img src="images/profil/tek_urek.webp" alt="" draggable="false" style="width:7.2vw;height:auto;display:block;margin-right:2.1vw"><b class="pf-hv"></b>' + R("meftunQiymet") + "</div>" +
       dugme + "</div></div>";
@@ -902,6 +918,7 @@ function ciz(d) {
         if (e.message === "YETMIR") toast("Kifayət qədər bonus ürəyiniz yoxdur");
         else if (e.message === "ARTIQ") toast("Artıq məftunsunuz");
         else if (e.message === "BOS") toast("Məftun yoxdur");
+        else if (e.message === "KILIDLI") toast("Məftun kilidlidir");
         else { console.error(e); toast("Xəta baş verdi, yenidən cəhd edin"); }
       }
       if (b.isConnected) b.disabled = false;
