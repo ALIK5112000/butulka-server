@@ -12,7 +12,7 @@
   // [ad, izah, ikon, rənglər, açan funksiya (null = hələ yoxdur)]
   const BOLMELER = [
     ["Görünüşünü bəzə", [
-      ["Qanadlar", "Profil şəklinin arxasında qanad", "🪽", "#8b5cf6,#a78bfa", null],
+      ["Qanadlar", "Profil şəklinin arxasında qanad", "qanadlar.webp", "", null],
       ["Ramkalar", "Profil şəklinin ətrafında bəzək", "🖼️", "#f4633a,#fb923c", ramka],
       ["Rəngli ad", "Adın istədiyin rəngdə parıldasın", "🌈", "#db2777,#f472b6", null],
       ["Xüsusi ID", "Qısa və gözəl ID nömrəsi", "xususi-id.webp", "", idSatis]]],
