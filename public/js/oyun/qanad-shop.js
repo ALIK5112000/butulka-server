@@ -3,10 +3,11 @@ import { cariOyuncu } from "./yardimci.js";
 import { doc, onSnapshot, runTransaction, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ===== YENİ QANAD: sadəcə bura bir sətir əlavə et =====
-// id = wings-v2.js-dəki açar. Yeni qanad: bir sətir əlavə et
-const QANADLAR = [
-  { id: "flag_az", ad: "Azərbaycan lələk qanadı", isiq: "#bcdcff" }
-];
+// Kodla çəkilən bütün qanadlar. Şəkil faylı (room-assets) istəyənlər hələlik çıxarılıb
+const SEKILLI = /^(sw|bf|fl|sk|bw|ag|wf|fg|fn|cw)_/;
+const QANADLAR = window.WingsV2.TYPES.filter((q) => !SEKILLI.test(q.key))
+  .map((q) => ({ id: q.key, ad: q.name, isiq: "#dfd0ff" }))
+  .sort((a, b) => (b.id === "flag_az") - (a.id === "flag_az"));   // Azərbaycan birinci
 const QIYMET = 5000, GUN = 30, GUN_MS = 86400000;
 const J = '<img class="j" src="images/jeton.webp" alt="jeton">';
 const cari = cariOyuncu();
@@ -20,22 +21,65 @@ const W = window.WingsV2;
 const sehneler = {};
 const gorunus = (q) => `<div class="gor" style="--i:${q.isiq}"><canvas class="qn" width="800" height="480" data-w="${q.id}"></canvas><img class="uz" src="${temiz(p.avatar || "images/avatar/nophoto.svg")}" alt=""></div>`;
 
+const sehne = (k) => sehneler[k] || (sehneler[k] = W.scene(k, { seed: 7, dur: 99999 }));
+function cek(c, k, t) {
+  const g = c.getContext("2d"), o = c.width / 400;
+  g.clearRect(0, 0, c.width, c.height);
+  for (const qat of ["back", "front"]) W.draw2d(g, sehne(k), t, 200 * o, 144 * o, o, qat);
+}
+
 let son = 0, kadr = 0;
 function canlandir(ms) {
   if (!el) return;
   kadr = requestAnimationFrame(canlandir);
-  if (ms - son < 33) return;                       // ~30 kadr: telefonu yormasın
+  if (ms - son < 33) return;
   son = ms;
+  let yeni = 2;                                    // hər kadrda ən çox 2 yeni kart çəkilir
   el.querySelectorAll("canvas[data-w]").forEach((c) => {
-    const k = c.dataset.w, g = c.getContext("2d");
-    const sh = sehneler[k] || (sehneler[k] = W.scene(k, { seed: 7, dur: 99999 }));
-    g.clearRect(0, 0, c.width, c.height);
-    for (const qat of ["back", "front"]) W.draw2d(g, sh, ms / 1000 + 3, 400, 288, 2, qat);
+    const canli = c.closest(".boyuk, .kart.sec");  // yalnız seçilən qanad tərpənir
+    if (!canli) {
+      const r = c.getBoundingClientRect();
+      if (c.dataset.ok || !yeni || r.bottom < 0 || r.top > innerHeight) return;
+      yeni--; c.dataset.ok = 1;
+    }
+    cek(c, c.dataset.w, canli ? ms / 1000 + 3 : 3.1);
   });
 }
 
+// ===== MASA: taxılan qanad oyunçunun şəklinin arxasında =====
+const izlenen = new Map();                          // uid -> { d: users sənədi }
+const aktiv = (d) => {
+  const id = d && d.aktivQanad;
+  return id && W.has(id) && ((d.qanadlar || {})[id] || 0) > Date.now() ? id : null;
+};
+function masaYoxla() {
+  document.querySelectorAll("#masa .yer").forEach((yer) => {
+    const uid = yer.classList.contains("dolu") && yer._oyuncu && String(yer._oyuncu.uid);
+    let c = yer.querySelector("canvas.masaQanad");
+    if (uid && !izlenen.has(uid)) {
+      const x = { d: null };
+      izlenen.set(uid, x);
+      onSnapshot(doc(fsdb, "users", uid), (s) => { x.d = s.data(); }, () => {});
+    }
+    const id = uid && aktiv(izlenen.get(uid).d);
+    if (!id) return c?.remove();
+    if (!c) {
+      c = document.createElement("canvas");
+      c.className = "masaQanad"; c.width = 320; c.height = 192;
+      yer.prepend(c);
+    }
+    c.dataset.m = id;
+  });
+}
+setInterval(masaYoxla, 700);
+setInterval(() => {
+  if (document.hidden) return;
+  document.querySelectorAll("#masa canvas.masaQanad").forEach((c) => cek(c, c.dataset.m, performance.now() / 1000 + 3));
+}, 50);
+
 const css = document.createElement("style");
 css.textContent = `
+.yer canvas.masaQanad{position:absolute;z-index:-1;width:42vw;height:25.2vw;left:calc(50% - 21vw);top:-8vw;pointer-events:none}
 #qnd{position:fixed;inset:0;z-index:99991;overflow-y:auto;padding:4vw 4vw 10vw;background:linear-gradient(#fff3e4,#f8ebfa);font:4vw Roboto,Arial,sans-serif;color:#42213d}
 #qnd *{box-sizing:border-box}
 #qnd button{font:inherit;font-weight:700;color:inherit;background:#fff;border:.3vw solid #f3cfe0;border-radius:4vw;padding:3vw}
