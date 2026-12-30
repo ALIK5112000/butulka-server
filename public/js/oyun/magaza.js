@@ -4,6 +4,7 @@
   if (!btn) return;
   const J = '<img src="images/jeton.webp" alt="jeton" style="width:1.2em;height:1.2em;vertical-align:-.25em">';
   const ramka = () => document.dispatchEvent(new CustomEvent("ramka-ac"));
+  const qanad = () => document.dispatchEvent(new CustomEvent("qanad-ac"));
   const urek = () => window.HeartShop && window.HeartShop.open();
   const smayl = () => window.SmaylPanel && window.SmaylPanel.ac();
   const idSatis = () => window.IdSatis && window.IdSatis.ac();
@@ -12,7 +13,7 @@
   // [ad, izah, ikon, rənglər, açan funksiya (null = hələ yoxdur)]
   const BOLMELER = [
     ["Görünüşünü bəzə", [
-      ["Qanadlar", "Profil şəklinin arxasında qanad", "qanadlar.webp", "", null],
+      ["Qanadlar", "Profil şəklinin arxasında qanad", "qanadlar.webp", "", qanad],
       ["Ramkalar", "Profil şəklinin ətrafında bəzək", "🖼️", "#f4633a,#fb923c", ramka],
       ["Rəngli ad", "Adın istədiyin rəngdə parıldasın", "🌈", "#db2777,#f472b6", null],
       ["Xüsusi ID", "Qısa və gözəl ID nömrəsi", "xususi-id.webp", "", idSatis]]],
