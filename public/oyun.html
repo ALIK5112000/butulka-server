@@ -72,7 +72,6 @@
     <link rel="modulepreload" href="js/oyun/yardimci.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js">
-    <link rel="modulepreload" href="js/oyun/ramka-shop.js">
     <link rel="modulepreload" href="js/oyun/reytinq.js">
     <link rel="modulepreload" href="js/oyun/butulka.js">
     <!-- Firebase / Google SDK ünvanına bağlantı əvvəlcədən qurulur -->
@@ -118,8 +117,7 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
     background-position: center;
     background-repeat: no-repeat;
 }
-    #ustPanel #ramkaBtn { left: 93.7vw !important; }
-    #ustPanel #ramkaAc { left: 45vw !important; }
+    #ustPanel #kubokBtn { left: 45vw !important; }
     #ustPanel #menyuBtn { left: 54vw !important; }
     #ustPanel #cixisBtn { left: 72vw !important; }
     #ustPanel #ayarBtn { left: 63vw !important; }
@@ -186,11 +184,8 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
             <!-- Menyu (☰) və Ayarlar (⚙) düymələrini panel.js özü yaradır (#menyuBtn, #ayarBtn).
                  Burada təkrar statik düymə qoymuruq, yoxsa hər biri 2 dənə görünür.
                  Mövqeləri aşağıdakı CSS-də 4 düymə arasında bərabər bölünüb. -->
-            <!-- "N gün" yazısı üst paneldə gizlidir (VIP pəncərəsi bu dəyəri oxumağa davam edir) -->
-            <style>#vipPill{display:none !important}</style>
-            <div class="pill" id="vipPill" style="left:25.7vw;display:none">0 gün</div>
             <button class="ub" id="magazaBtn" type="button" style="left:36vw"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/></svg></button>
-            <button class="ub" id="ramkaAc" type="button" style="left:35.4vw"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg></button>
+            <button class="ub" id="kubokBtn" type="button" aria-label="Liqa" style="left:45vw"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3.5v1.5A4 4 0 0 0 7.6 10.5M17 5h3.5v1.5a4 4 0 0 1-4.1 4M12 14v4M10 18h4v3h-4zM8 21h8"/></svg></button>
             <button class="ub" id="cixisBtn" style="left:74.2vw">
                 <svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
             </button>
@@ -300,11 +295,12 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
 <script type="module" src="js/oyun/rol-lent.js?v=2"></script>
 <script type="module" src="js/oyun/olcu.js?v=3"></script>
 <script type="module" src="js/oyun/yukleme.js?v=9"></script>
-<script type="module" src="js/oyun/ruh.js?v=6"></script>
-<script type="module" src="js/oyun/panel.js?v=3"></script>
+<script type="module" src="js/oyun/ruh.js?v=7"></script>
+<script type="module" src="js/oyun/liqa.js?v=2"></script>
+<script type="module" src="js/oyun/panel.js?v=4"></script>
 <script type="module" src="js/oyun/raund.js?v=3"></script>
 <script type="module" src="js/oyun/chat.js?v=8"></script>
-<script type="module" src="js/oyun/profile-modal.js?v=5"></script>
+<script type="module" src="js/oyun/profile-modal.js?v=7"></script>
 <script type="module" src="js/oyun/meftun-kilid.js?v=1"></script>
 <script type="module" src="js/oyun/sexsi-mesaj.js?v=2"></script>
 <script type="module" src="js/oyun/smayl.js?v=3"></script>
@@ -312,9 +308,9 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
 <script type="module" src="js/core/cihaz.js?v=1"></script>
 <script type="module" src="js/oyun/klip.js?v=4"></script>
 <script type="module" src="js/oyun/klip-secim.js?v=4"></script>
-<script type="module" src="js/oyun/hediyye/pencere.js?v=13"></script>
+<script type="module" src="js/oyun/hediyye/pencere.js?v=14"></script>
 <!-- CARX_OPTIONS bloku silindi (şans çarxı oyunda yoxdur) -->
-<script type="module" src="js/oyun/heart-shop.js?v=3"></script>
+<script type="module" src="js/oyun/heart-shop.js?v=4"></script>
 <script type="module" src="js/oyun/urek-sekil.js?v=2"></script>
 <script type="module" src="js/oyun/vip-sekil.js?v=2"></script>
 <script>
@@ -323,16 +319,16 @@ button, .ub, #urekBtn, #urekSayi, #taxta, #masa {
     var el = document.getElementById(id);
     if (el) document.body.appendChild(el);
 });
-document.getElementById("ramkaAc").addEventListener("click", function (e) {
+document.getElementById("kubokBtn").addEventListener("click", function (e) {
     e.stopPropagation();
-    document.dispatchEvent(new CustomEvent("ramka-ac"));
+    if (window.Liqa) window.Liqa.ac();
 });
 </script>
     <script type="module" src="js/core/admin-bonus.js"></script>
     <script type="module" src="js/core/onlayn.js"></script>
 <script src="js/core/id-stil.js?v=1"></script>
 <script type="module" src="js/oyun/qanad-shop.js?v=8"></script>
-<script src="js/oyun/magaza.js?v=20"></script>
+<script src="js/oyun/magaza.js?v=21"></script>
 <script type="module" src="js/oyun/id-satis.js?v=2"></script>
 <script type="module" src="js/oyun/dondur.js?v=1"></script>
 <script src="js/core/jeton-ikon.js?v=1"></script>
